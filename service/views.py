@@ -1,0 +1,2215 @@
+
+
+from datetime import date
+
+from decimal import Decimal, InvalidOperation
+
+from io import BytesIO
+
+import base64
+
+from urllib.parse import urlencode
+
+import qrcode
+
+from django.contrib import messages
+
+from django.contrib.auth import authenticate, login, logout
+
+from django.contrib.auth.decorators import login_required, user_passes_test
+
+from django.contrib.auth.models import User
+
+from django.db import IntegrityError, transaction
+
+from django.db.models import Q, Sum
+
+from django.http import HttpResponse
+
+from django.shortcuts import render, redirect, get_object_or_404
+
+import json
+
+from datetime import date, timedelta
+
+from django.db.models import Sum, Count
+
+from django.db.models.functions import TruncMonth
+
+from django.utils import timezone
+
+from .models import (
+
+    Customer,
+
+    Car,
+
+    ServiceBooking,
+
+    Mechanic,
+
+    Bill,
+
+    Notification,
+
+)
+
+# =========================================================
+
+# ADMIN PERMISSION CHECK
+
+# =========================================================
+
+def is_admin(user):
+
+    return user.is_authenticated and user.is_staff
+
+admin_required = user_passes_test(
+
+    is_admin,
+
+    login_url="/admin/login/"
+
+)
+
+# =========================================================
+
+# HOME
+
+# =========================================================
+
+def home(request):
+
+    return render(request, "home.html")
+
+# =========================================================
+
+# CUSTOMER MANAGEMENT
+
+# =========================================================
+
+@admin_required
+
+def customers(request):
+
+    search = request.GET.get("search", "").strip()
+
+    customer_list = Customer.objects.all()
+
+    if search:
+
+        customer_list = customer_list.filter(
+
+            Q(name__icontains=search)
+
+            | Q(phone__icontains=search)
+
+            | Q(email__icontains=search)
+
+        )
+
+    return render(
+
+        request,
+
+        "customers.html",
+
+        {
+
+            "customers": customer_list,
+
+            "search": search,
+
+        },
+
+    )
+
+@admin_required
+
+def add_customer(request):
+
+    if request.method == "POST":
+
+        Customer.objects.create(
+
+            name=request.POST.get("name"),
+
+            phone=request.POST.get("phone"),
+
+            email=request.POST.get("email"),
+
+            address=request.POST.get("address"),
+
+        )
+
+        return redirect("customers")
+
+    return render(request, "add_customer.html")
+
+@admin_required
+
+def edit_customer(request, customer_id):
+
+    customer = get_object_or_404(Customer, id=customer_id)
+
+    if request.method == "POST":
+
+        customer.name = request.POST.get("name")
+
+        customer.phone = request.POST.get("phone")
+
+        customer.email = request.POST.get("email")
+
+        customer.address = request.POST.get("address")
+
+        customer.save()
+
+        return redirect("customers")
+
+    return render(
+
+        request,
+
+        "edit_customer.html",
+
+        {"customer": customer},
+
+    )
+
+# =========================================================
+
+# VEHICLE MANAGEMENT
+
+# =========================================================
+
+@admin_required
+
+def cars(request):
+
+    search = request.GET.get("search", "").strip()
+
+    car_list = Car.objects.all()
+
+    if search:
+
+        car_list = car_list.filter(
+
+            Q(car_number__icontains=search)
+
+            | Q(brand__icontains=search)
+
+            | Q(model__icontains=search)
+
+            | Q(customer__name__icontains=search)
+
+        )
+
+    return render(
+
+        request,
+
+        "cars.html",
+
+        {
+
+            "cars": car_list,
+
+            "search": search,
+
+        },
+
+    )
+
+@admin_required
+
+def add_car(request):
+
+    if request.method == "POST":
+
+        customer = get_object_or_404(
+
+            Customer,
+
+            id=request.POST.get("customer"),
+
+        )
+
+        Car.objects.create(
+
+            customer=customer,
+
+            car_number=request.POST.get("car_number"),
+
+            brand=request.POST.get("brand"),
+
+            model=request.POST.get("model"),
+
+            year=request.POST.get("year"),
+
+        )
+
+        return redirect("cars")
+
+    return render(
+
+        request,
+
+        "add_car.html",
+
+        {"customers": Customer.objects.all()},
+
+    )
+
+@admin_required
+
+def edit_car(request, car_id):
+
+    car = get_object_or_404(Car, id=car_id)
+
+    if request.method == "POST":
+
+        customer = get_object_or_404(
+
+            Customer,
+
+            id=request.POST.get("customer"),
+
+        )
+
+        car.customer = customer
+
+        car.car_number = request.POST.get("car_number")
+
+        car.brand = request.POST.get("brand")
+
+        car.model = request.POST.get("model")
+
+        car.year = request.POST.get("year")
+
+        car.save()
+
+        return redirect("cars")
+
+    return render(
+
+        request,
+
+        "edit_car.html",
+
+        {
+
+            "car": car,
+
+            "customers": Customer.objects.all(),
+
+        },
+
+    )
+
+# =========================================================
+
+# SERVICE BOOKING MANAGEMENT
+
+# =========================================================
+
+@admin_required
+
+def bookings(request):
+
+    search = request.GET.get("search", "").strip()
+
+    status = request.GET.get("status", "").strip()
+
+    booking_list = ServiceBooking.objects.all()
+
+    if search:
+
+        booking_list = booking_list.filter(
+
+            Q(car__car_number__icontains=search)
+
+            | Q(car__customer__name__icontains=search)
+
+            | Q(service_type__icontains=search)
+
+            | Q(description__icontains=search)
+
+        )
+
+    if status:
+
+        booking_list = booking_list.filter(status__iexact=status)
+
+    return render(
+
+        request,
+
+        "bookings.html",
+
+        {
+
+            "bookings": booking_list,
+
+            "search": search,
+
+            "status": status,
+
+        },
+
+    )
+
+@admin_required
+
+def add_booking(request):
+
+    if request.method == "POST":
+
+        car = get_object_or_404(
+
+            Car,
+
+            id=request.POST.get("car"),
+
+        )
+
+        booking = ServiceBooking.objects.create(
+
+            car=car,
+
+            service_type=request.POST.get("service_type"),
+
+            booking_date=request.POST.get("booking_date"),
+
+            status=request.POST.get("status") or "Pending",
+
+            description=request.POST.get("description", ""),
+
+        )
+
+        Notification.objects.create(
+
+            customer=booking.car.customer,
+
+            message=(
+
+                f"A {booking.service_type} booking has been created "
+
+                f"for your vehicle {booking.car.car_number}. "
+
+                f"Current status: {booking.status}."
+
+            ),
+
+        )
+
+        messages.success(request, "Booking created successfully!")
+
+        return redirect("bookings")
+
+    return render(
+
+        request,
+
+        "add_booking.html",
+
+        {"cars": Car.objects.all()},
+
+    )
+
+@admin_required
+
+def edit_booking(request, booking_id):
+
+    booking = get_object_or_404(ServiceBooking, id=booking_id)
+
+    if request.method == "POST":
+
+        old_status = booking.status
+
+        car = get_object_or_404(
+
+            Car,
+
+            id=request.POST.get("car"),
+
+        )
+
+        mechanic_id = request.POST.get("mechanic")
+
+        booking.car = car
+
+        booking.service_type = request.POST.get("service_type")
+
+        booking.booking_date = request.POST.get("booking_date")
+
+        booking.status = request.POST.get("status") or "Pending"
+
+        booking.description = request.POST.get("description", "")
+
+        if mechanic_id:
+
+            booking.mechanic = get_object_or_404(
+
+                Mechanic,
+
+                id=mechanic_id,
+
+            )
+
+        else:
+
+            booking.mechanic = None
+
+        booking.save()
+
+        if old_status != booking.status:
+
+            Notification.objects.create(
+
+                customer=booking.car.customer,
+
+                message=(
+
+                    f"Your {booking.service_type} booking for "
+
+                    f"{booking.car.car_number} changed from "
+
+                    f"{old_status} to {booking.status}."
+
+                ),
+
+            )
+
+        messages.success(request, "Booking updated successfully!")
+
+        return redirect("bookings")
+
+    return render(
+
+        request,
+
+        "edit_booking.html",
+
+        {
+
+            "booking": booking,
+
+            "cars": Car.objects.all(),
+
+            "mechanics": Mechanic.objects.all(),
+
+        },
+
+    )
+
+# =========================================================
+
+# MECHANIC MANAGEMENT
+
+# =========================================================
+
+@admin_required
+
+def mechanics(request):
+
+    search = request.GET.get("search", "").strip()
+
+    mechanic_list = Mechanic.objects.all()
+
+    if search:
+
+        mechanic_list = mechanic_list.filter(
+
+            Q(name__icontains=search)
+
+            | Q(phone__icontains=search)
+
+            | Q(specialization__icontains=search)
+
+        )
+
+    return render(
+
+        request,
+
+        "mechanics.html",
+
+        {
+
+            "mechanics": mechanic_list,
+
+            "search": search,
+
+        },
+
+    )
+
+@admin_required
+
+def add_mechanic(request):
+
+    if request.method == "POST":
+
+        Mechanic.objects.create(
+
+            name=request.POST.get("name"),
+
+            phone=request.POST.get("phone"),
+
+            specialization=request.POST.get("specialization"),
+
+        )
+
+        return redirect("mechanics")
+
+    return render(request, "add_mechanic.html")
+
+@admin_required
+
+def edit_mechanic(request, mechanic_id):
+
+    mechanic = get_object_or_404(Mechanic, id=mechanic_id)
+
+    if request.method == "POST":
+
+        mechanic.name = request.POST.get("name")
+
+        mechanic.phone = request.POST.get("phone")
+
+        mechanic.specialization = request.POST.get("specialization")
+
+        mechanic.save()
+
+        return redirect("mechanics")
+
+    return render(
+
+        request,
+
+        "edit_mechanic.html",
+
+        {"mechanic": mechanic},
+
+    )
+
+# =========================================================
+
+# BILLING MANAGEMENT
+
+# =========================================================
+
+@admin_required
+
+def bills(request):
+
+    search = request.GET.get("search", "").strip()
+
+    payment_status = request.GET.get("payment_status", "").strip()
+
+    bill_list = Bill.objects.all()
+
+    if search:
+
+        bill_list = bill_list.filter(
+
+            Q(booking__car__car_number__icontains=search)
+
+            | Q(booking__car__customer__name__icontains=search)
+
+            | Q(booking__service_type__icontains=search)
+
+            | Q(payment_status__icontains=search)
+
+        )
+
+    if payment_status:
+
+        bill_list = bill_list.filter(
+
+            payment_status__iexact=payment_status
+
+        )
+
+    return render(
+
+        request,
+
+        "bills.html",
+
+        {
+
+            "bills": bill_list,
+
+            "search": search,
+
+            "payment_status": payment_status,
+
+        },
+
+    )
+
+@admin_required
+
+def add_bill(request):
+
+    if request.method == "POST":
+
+        booking = get_object_or_404(
+
+            ServiceBooking,
+
+            id=request.POST.get("booking"),
+
+        )
+
+        # Only completed services can be billed.
+
+        if booking.status != "Completed":
+
+            messages.error(
+
+                request,
+
+                "A bill can only be created for a completed service.",
+
+            )
+
+            return redirect("bills")
+
+        # Do not allow a second bill for the same booking.
+
+        if Bill.objects.filter(booking=booking).exists():
+
+            messages.error(
+
+                request,
+
+                "A bill already exists for this booking.",
+
+            )
+
+            return redirect("bills")
+
+        try:
+
+            service_charge = Decimal(
+
+                request.POST.get("service_charge", "0")
+
+            )
+
+            parts_charge = Decimal(
+
+                request.POST.get("parts_charge", "0")
+
+            )
+
+            if service_charge < 0 or parts_charge < 0:
+
+                messages.error(request, "Charges cannot be negative.")
+
+                return redirect("bills")
+
+            # Calculate the total on the server.
+
+            total_amount = service_charge + parts_charge
+
+            payment_status = request.POST.get(
+
+                "payment_status",
+
+                "Unpaid",
+
+            )
+
+            if payment_status not in ["Paid", "Unpaid"]:
+
+                payment_status = "Unpaid"
+
+            bill = Bill.objects.create(
+
+                booking=booking,
+
+                service_charge=service_charge,
+
+                parts_charge=parts_charge,
+
+                total_amount=total_amount,
+
+                payment_status=payment_status,
+
+            )
+
+            Notification.objects.create(
+
+                customer=booking.car.customer,
+
+                message=(
+
+                    f"A bill of ₹{bill.total_amount} has been created "
+
+                    f"for your {booking.service_type} service "
+
+                    f"(vehicle {booking.car.car_number})."
+
+                ),
+
+            )
+
+            messages.success(request, "Bill created successfully!")
+
+            return redirect("bills")
+
+        except (InvalidOperation, TypeError, ValueError):
+
+            messages.error(
+
+                request,
+
+                "Please enter valid numbers for the charges.",
+
+            )
+
+            return redirect("bills")
+
+    # Show completed bookings without an existing bill.
+
+    completed_bookings = ServiceBooking.objects.filter(
+
+        status="Completed"
+
+    ).exclude(
+
+        bill__isnull=False
+
+    )
+
+    return render(
+
+        request,
+
+        "add_bill.html",
+
+        {"bookings": completed_bookings},
+
+    )
+
+@admin_required
+
+def edit_bill(request, bill_id):
+
+    bill = get_object_or_404(Bill, id=bill_id)
+
+    if request.method == "POST":
+
+        booking = get_object_or_404(
+
+            ServiceBooking,
+
+            id=request.POST.get("booking"),
+
+        )
+
+        bill.booking = booking
+
+        bill.service_charge = request.POST.get("service_charge")
+
+        bill.parts_charge = request.POST.get("parts_charge")
+
+        bill.total_amount = request.POST.get("total_amount")
+
+        bill.payment_status = (
+
+            request.POST.get("payment_status") or "Unpaid"
+
+        )
+
+        bill.save()
+
+        return redirect("bills")
+
+    return render(
+
+        request,
+
+        "edit_bill.html",
+
+        {
+
+            "bill": bill,
+
+            "bookings": ServiceBooking.objects.all(),
+
+        },
+
+    )
+
+# =========================================================
+
+# ADMIN DASHBOARD
+
+# =========================================================
+
+@admin_required
+def dashboard(request):
+    # --------------------------------------------------
+    # SUMMARY CARDS (ALL-TIME TOTALS)
+    # --------------------------------------------------
+    customer_count = Customer.objects.count()
+    car_count = Car.objects.count()
+    booking_count = ServiceBooking.objects.count()
+    mechanic_count = Mechanic.objects.count()
+    bill_count = Bill.objects.count()
+
+    pending_bookings = ServiceBooking.objects.filter(status__iexact="Pending").count()
+    in_progress_bookings = ServiceBooking.objects.filter(status__iexact="In Progress").count()
+    completed_bookings = ServiceBooking.objects.filter(status__iexact="Completed").count()
+    paid_bills = Bill.objects.filter(payment_status__iexact="Paid").count()
+    unpaid_bills = Bill.objects.filter(payment_status__iexact="Unpaid").count()
+
+    total_revenue = (
+        Bill.objects.filter(payment_status__iexact="Paid")
+        .aggregate(total=Sum("total_amount"))["total"] or 0
+    )
+
+    # --------------------------------------------------
+    # DATE FILTERS: preserve the submitted values
+    # --------------------------------------------------
+    today = timezone.localdate()
+    default_start = today - timedelta(days=180)
+    start_date_text = request.GET.get("start_date", "").strip()
+    end_date_text = request.GET.get("end_date", "").strip()
+
+    # Defaults are applied only on a fresh page load.
+    if not start_date_text and not end_date_text:
+        start_date_text = default_start.isoformat()
+        end_date_text = today.isoformat()
+
+    try:
+        start_date = date.fromisoformat(start_date_text)
+        end_date = date.fromisoformat(end_date_text)
+        if start_date > end_date:
+            raise ValueError("Start date must not be after end date")
+        if end_date > today:
+            raise ValueError("End date cannot be in the future")
+    except (ValueError, TypeError):
+        start_date = default_start
+        end_date = today
+        start_date_text = start_date.isoformat()
+        end_date_text = end_date.isoformat()
+    else:
+        # Keep canonical YYYY-MM-DD strings for <input type=date>.
+        start_date_text = start_date.isoformat()
+        end_date_text = end_date.isoformat()
+
+    # --------------------------------------------------
+    # FILTER BOOKINGS AND BILLS BY SELECTED DATES
+    # --------------------------------------------------
+    filtered_bookings = ServiceBooking.objects.filter(
+        booking_date__gte=start_date,
+        booking_date__lte=end_date,
+    )
+    filtered_bills = Bill.objects.filter(
+        booking__booking_date__gte=start_date,
+        booking__booking_date__lte=end_date,
+    )
+
+    filtered_booking_count = filtered_bookings.count()
+    filtered_pending_count = filtered_bookings.filter(status__iexact="Pending").count()
+    filtered_in_progress_count = filtered_bookings.filter(status__iexact="In Progress").count()
+    filtered_completed_count = filtered_bookings.filter(status__iexact="Completed").count()
+    filtered_paid_count = filtered_bills.filter(payment_status__iexact="Paid").count()
+    filtered_unpaid_count = filtered_bills.filter(payment_status__iexact="Unpaid").count()
+
+    filtered_total_billed = (
+        filtered_bills.aggregate(total=Sum("total_amount"))["total"] or 0
+    )
+    collected_revenue = (
+        filtered_bills.filter(payment_status__iexact="Paid")
+        .aggregate(total=Sum("total_amount"))["total"] or 0
+    )
+    outstanding_amount = (
+        filtered_bills.filter(payment_status__iexact="Unpaid")
+        .aggregate(total=Sum("total_amount"))["total"] or 0
+    )
+    completion_rate = round(filtered_completed_count / filtered_booking_count * 100, 1) if filtered_booking_count else 0
+
+    # --------------------------------------------------
+    # MONTHLY BOOKINGS CHART
+    # --------------------------------------------------
+    monthly_bookings = (
+        filtered_bookings.annotate(month=TruncMonth("booking_date"))
+        .values("month").annotate(total=Count("id")).order_by("month")
+    )
+    monthly_booking_labels = [item["month"].strftime("%b %Y") for item in monthly_bookings]
+    monthly_booking_values = [item["total"] for item in monthly_bookings]
+
+    # --------------------------------------------------
+    # MONTHLY PAID REVENUE CHART
+    # Revenue is grouped by booking date because the Bill model has no payment date.
+    # --------------------------------------------------
+    monthly_revenue = (
+        filtered_bills.filter(payment_status__iexact="Paid")
+        .annotate(month=TruncMonth("booking__booking_date"))
+        .values("month").annotate(total=Sum("total_amount")).order_by("month")
+    )
+    monthly_revenue_labels = [item["month"].strftime("%b %Y") for item in monthly_revenue]
+    monthly_revenue_values = [float(item["total"] or 0) for item in monthly_revenue]
+
+    # --------------------------------------------------
+    # MOST-BOOKED SERVICE TYPES
+    # --------------------------------------------------
+    service_summary = (
+        filtered_bookings.values("service_type")
+        .annotate(total=Count("id")).order_by("-total", "service_type")[:8]
+    )
+    service_labels = [item["service_type"] or "Other" for item in service_summary]
+    service_values = [item["total"] for item in service_summary]
+
+    # --------------------------------------------------
+    # MECHANIC WORKLOAD
+    # --------------------------------------------------
+    mechanic_summary = (
+        filtered_bookings.filter(mechanic__isnull=False)
+        .values("mechanic__name")
+        .annotate(total=Count("id")).order_by("-total", "mechanic__name")[:8]
+    )
+    mechanic_labels = [item["mechanic__name"] or "Unnamed mechanic" for item in mechanic_summary]
+    mechanic_values = [item["total"] for item in mechanic_summary]
+
+    # --------------------------------------------------
+    # TEMPLATE CONTEXT
+    # --------------------------------------------------
+    context = {
+        # Existing all-time dashboard cards
+        "customer_count": customer_count,
+        "car_count": car_count,
+        "booking_count": booking_count,
+        "mechanic_count": mechanic_count,
+        "bill_count": bill_count,
+        "pending_bookings": pending_bookings,
+        "in_progress_bookings": in_progress_bookings,
+        "completed_bookings": completed_bookings,
+        "paid_bills": paid_bills,
+        "unpaid_bills": unpaid_bills,
+        "total_revenue": total_revenue,
+        # Date inputs: these values are sent back after Apply Filters
+        "start_date": start_date_text,
+        "end_date": end_date_text,
+        # Date-filtered analytics
+        "filtered_booking_count": filtered_booking_count,
+        "filtered_pending_count": filtered_pending_count,
+        "filtered_in_progress_count": filtered_in_progress_count,
+        "filtered_completed_count": filtered_completed_count,
+        "filtered_paid_count": filtered_paid_count,
+        "filtered_unpaid_count": filtered_unpaid_count,
+        "filtered_total_billed": filtered_total_billed,
+        "collected_revenue": collected_revenue,
+        "outstanding_amount": outstanding_amount,
+        "completion_rate": completion_rate,
+        # Chart JSON
+        "monthly_booking_labels_json": json.dumps(monthly_booking_labels),
+        "monthly_booking_values_json": json.dumps(monthly_booking_values),
+        "monthly_revenue_labels_json": json.dumps(monthly_revenue_labels),
+        "monthly_revenue_values_json": json.dumps(monthly_revenue_values),
+        "service_labels_json": json.dumps(service_labels),
+        "service_values_json": json.dumps(service_values),
+        "mechanic_labels_json": json.dumps(mechanic_labels),
+        "mechanic_values_json": json.dumps(mechanic_values),
+    }
+    return render(request, "dashboard.html", context)
+
+
+
+@admin_required
+
+def payment_qr(request, bill_id):
+
+    bill = get_object_or_404(Bill, id=bill_id)
+
+    # Keep your existing UPI ID.
+
+    upi_id = "chaitra.sahukar@ptyes"
+
+    upi_data = urlencode(
+
+        {
+
+            "pa": upi_id,
+
+            "pn": "Smart Car Service Station",
+
+            "am": str(bill.total_amount),
+
+            "cu": "INR",
+
+            "tn": f"Car Service Bill {bill.id}",
+
+        }
+
+    )
+
+    upi_url = f"upi://pay?{upi_data}"
+
+    qr = qrcode.make(upi_url)
+
+    buffer = BytesIO()
+
+    qr.save(buffer, format="PNG")
+
+    qr_base64 = base64.b64encode(
+
+        buffer.getvalue()
+
+    ).decode()
+
+    return render(
+
+        request,
+
+        "payment_qr.html",
+
+        {
+
+            "bill": bill,
+
+            "upi_id": upi_id,
+
+            "qr_code": qr_base64,
+
+        },
+
+    )
+
+# =========================================================
+
+# CUSTOMER REGISTRATION
+
+# =========================================================
+
+def customer_register(request):
+
+    if request.user.is_authenticated:
+
+        messages.info(request, "You are already logged in.")
+
+        return redirect("home")
+
+    if request.method == "POST":
+
+        name = request.POST.get("name", "").strip()
+
+        phone = request.POST.get("phone", "").strip()
+
+        email = request.POST.get("email", "").strip().lower()
+
+        address = request.POST.get("address", "").strip()
+
+        requested_username = request.POST.get("username", "").strip()
+
+        password = request.POST.get("password", "")
+
+        confirm_password = request.POST.get("confirm_password", "")
+
+        if not all([
+
+            name,
+
+            phone,
+
+            email,
+
+            address,
+
+            requested_username,
+
+            password,
+
+            confirm_password,
+
+        ]):
+
+            messages.error(
+
+                request,
+
+                "Please fill in all required fields.",
+
+            )
+
+            return render(request, "register.html")
+
+        if password != confirm_password:
+
+            messages.error(request, "Passwords do not match.")
+
+            return render(request, "register.html")
+
+        if len(password) < 8:
+
+            messages.error(
+
+                request,
+
+                "Password must contain at least 8 characters.",
+
+            )
+
+            return render(request, "register.html")
+
+        if Customer.objects.filter(phone=phone).exists():
+
+            messages.error(
+
+                request,
+
+                "This phone number is already registered.",
+
+            )
+
+            return render(request, "register.html")
+
+        if Customer.objects.filter(email__iexact=email).exists():
+
+            messages.error(
+
+                request,
+
+                "This email address is already registered.",
+
+            )
+
+            return render(request, "register.html")
+
+        # Automatically make the username unique.
+
+        base_username = requested_username[:140]
+
+        username = base_username
+
+        number = 2
+
+        while User.objects.filter(username__iexact=username).exists():
+
+            suffix = f"_{number}"
+
+            username = base_username[:150 - len(suffix)] + suffix
+
+            number += 1
+
+        try:
+
+            with transaction.atomic():
+
+                user = User.objects.create_user(
+
+                    username=username,
+
+                    email=email,
+
+                    password=password,
+
+                )
+
+                Customer.objects.create(
+
+                    user=user,
+
+                    name=name,
+
+                    phone=phone,
+
+                    email=email,
+
+                    address=address,
+
+                )
+
+            messages.success(
+
+                request,
+
+                f"Registration successful! Your username is "
+
+                f"'{username}'. Please log in.",
+
+            )
+
+            return redirect("customer_login")
+
+        except IntegrityError:
+
+            messages.error(
+
+                request,
+
+                "Registration could not be completed. "
+
+                "Please check your details and try again.",
+
+            )
+
+    return render(request, "register.html")
+
+# =========================================================
+
+# CUSTOMER LOGIN
+
+# =========================================================
+
+def customer_login(request):
+
+    if request.user.is_authenticated:
+
+        if request.user.is_staff:
+
+            return redirect("dashboard")
+
+        if Customer.objects.filter(user=request.user).exists():
+
+            return redirect("customer_dashboard")
+
+        if hasattr(request.user, "mechanic_profile"):
+
+            return redirect("mechanic_dashboard")
+
+    if request.method == "POST":
+
+        username = request.POST.get("username", "").strip()
+
+        password = request.POST.get("password", "")
+
+        user = authenticate(
+
+            request,
+
+            username=username,
+
+            password=password,
+
+        )
+
+        if user is not None:
+
+            if user.is_staff:
+
+                messages.error(
+
+                    request,
+
+                    "Please use the administrator login page.",
+
+                )
+
+                return redirect("customer_login")
+
+            if not Customer.objects.filter(user=user).exists():
+
+                messages.error(
+
+                    request,
+
+                    "No customer profile is linked to this account.",
+
+                )
+
+                return redirect("customer_login")
+
+            login(request, user)
+
+            return redirect("customer_dashboard")
+
+        messages.error(request, "Invalid username or password.")
+
+    return render(request, "customer_login.html")
+
+# =========================================================
+
+# CUSTOMER DASHBOARD + NOTIFICATIONS
+
+# =========================================================
+
+@login_required(login_url="/customer-login/")
+
+def customer_dashboard(request):
+
+    customer = get_object_or_404(
+
+        Customer,
+
+        user=request.user,
+
+    )
+
+    cars = Car.objects.filter(customer=customer)
+
+    bookings = ServiceBooking.objects.filter(
+
+        car__customer=customer
+
+    ).order_by("-booking_date")
+
+    bills = Bill.objects.filter(
+
+        booking__car__customer=customer
+
+    )
+
+    notifications = Notification.objects.filter(
+
+        customer=customer
+
+    )
+
+    unread_notifications_count = notifications.filter(
+
+        is_read=False
+
+    ).count()
+
+    return render(
+
+        request,
+
+        "customer_dashboard.html",
+
+        {
+
+            "customer": customer,
+
+            "cars": cars,
+
+            "bookings": bookings,
+
+            "bills": bills,
+
+            "notifications": notifications,
+
+            "unread_notifications_count": unread_notifications_count,
+
+        },
+
+    )
+
+@login_required(login_url="/customer-login/")
+
+def customer_mark_notification_read(request, notification_id):
+
+    if request.method != "POST":
+
+        return redirect("customer_dashboard")
+
+    customer = get_object_or_404(
+
+        Customer,
+
+        user=request.user,
+
+    )
+
+    # A customer can mark only their own notification as read.
+
+    notification = get_object_or_404(
+
+        Notification,
+
+        id=notification_id,
+
+        customer=customer,
+
+    )
+
+    notification.is_read = True
+
+    notification.save(update_fields=["is_read"])
+
+    messages.success(request, "Notification marked as read.")
+
+    return redirect("customer_dashboard")
+
+# =========================================================
+
+# CUSTOMER LOGOUT
+
+# =========================================================
+
+def customer_logout(request):
+
+    logout(request)
+
+    return redirect("customer_login")
+
+# =========================================================
+
+# CUSTOMER ADD VEHICLE
+
+# =========================================================
+
+@login_required(login_url="/customer-login/")
+
+def customer_add_vehicle(request):
+
+    customer = get_object_or_404(
+
+        Customer,
+
+        user=request.user,
+
+    )
+
+    if request.method == "POST":
+
+        car_number = request.POST.get("car_number", "").strip()
+
+        brand = request.POST.get("brand", "").strip()
+
+        model = request.POST.get("model", "").strip()
+
+        year = request.POST.get("year", "").strip()
+
+        if not all([car_number, brand, model, year]):
+
+            messages.error(
+
+                request,
+
+                "Please fill in all vehicle details.",
+
+            )
+
+            return render(request, "customer_add_vehicle.html")
+
+        if Car.objects.filter(car_number__iexact=car_number).exists():
+
+            messages.error(
+
+                request,
+
+                "This vehicle registration number is already registered.",
+
+            )
+
+            return render(request, "customer_add_vehicle.html")
+
+        try:
+
+            year_value = int(year)
+
+            if year_value < 1886 or year_value > 2100:
+
+                raise ValueError
+
+        except ValueError:
+
+            messages.error(
+
+                request,
+
+                "Please enter a valid vehicle year.",
+
+            )
+
+            return render(request, "customer_add_vehicle.html")
+
+        Car.objects.create(
+
+            customer=customer,
+
+            car_number=car_number,
+
+            brand=brand,
+
+            model=model,
+
+            year=year_value,
+
+        )
+
+        messages.success(
+
+            request,
+
+            "Your vehicle was added successfully!",
+
+        )
+
+        return redirect("customer_dashboard")
+
+    return render(request, "customer_add_vehicle.html")
+
+# =========================================================
+
+# CUSTOMER BOOK SERVICE
+
+# =========================================================
+
+@login_required(login_url="/customer-login/")
+
+def customer_book_service(request):
+
+    customer = get_object_or_404(
+
+        Customer,
+
+        user=request.user,
+
+    )
+
+    cars = Car.objects.filter(customer=customer)
+
+    if request.method == "POST":
+
+        car_id = request.POST.get("car")
+
+        service_type = request.POST.get("service_type", "").strip()
+
+        booking_date = request.POST.get("booking_date", "").strip()
+
+        description = request.POST.get("description", "").strip()
+
+        if not all([car_id, service_type, booking_date]):
+
+            messages.error(
+
+                request,
+
+                "Please fill in all required fields.",
+
+            )
+
+            return render(
+
+                request,
+
+                "customer_book_service.html",
+
+                {"cars": cars},
+
+            )
+
+        # Only allow selecting one of this customer's vehicles.
+
+        car = get_object_or_404(cars, id=car_id)
+
+        try:
+
+            selected_date = date.fromisoformat(booking_date)
+
+            if selected_date < date.today():
+
+                messages.error(
+
+                    request,
+
+                    "Please select today or a future date.",
+
+                )
+
+                return render(
+
+                    request,
+
+                    "customer_book_service.html",
+
+                    {"cars": cars},
+
+                )
+
+        except ValueError:
+
+            messages.error(
+
+                request,
+
+                "Please enter a valid booking date.",
+
+            )
+
+            return render(
+
+                request,
+
+                "customer_book_service.html",
+
+                {"cars": cars},
+
+            )
+
+        allowed_services = [
+
+            "General Service",
+
+            "Oil Change",
+
+            "Engine Repair",
+
+            "Brake Service",
+
+            "AC Repair",
+
+            "Wheel Alignment",
+
+        ]
+
+        if service_type not in allowed_services:
+
+            messages.error(request, "Please select a valid service.")
+
+            return render(
+
+                request,
+
+                "customer_book_service.html",
+
+                {"cars": cars},
+
+            )
+
+        booking = ServiceBooking.objects.create(
+
+            car=car,
+
+            service_type=service_type,
+
+            booking_date=selected_date,
+
+            description=description,
+
+            status="Pending",
+
+        )
+
+        Notification.objects.create(
+
+            customer=customer,
+
+            message=(
+
+                f"Your {booking.service_type} booking for "
+
+                f"{booking.car.car_number} has been created successfully. "
+
+                f"Current status: {booking.status}."
+
+            ),
+
+        )
+
+        messages.success(
+
+            request,
+
+            "Your service booking was created successfully!",
+
+        )
+
+        return redirect("customer_dashboard")
+
+    return render(
+
+        request,
+
+        "customer_book_service.html",
+
+        {"cars": cars},
+
+    )
+
+# =========================================================
+
+# CUSTOMER CANCEL BOOKING
+
+# =========================================================
+
+@login_required(login_url="/customer-login/")
+
+def customer_cancel_booking(request, booking_id):
+
+    if request.method != "POST":
+
+        return redirect("customer_dashboard")
+
+    customer = get_object_or_404(
+
+        Customer,
+
+        user=request.user,
+
+    )
+
+    booking = get_object_or_404(
+
+        ServiceBooking,
+
+        id=booking_id,
+
+        car__customer=customer,
+
+    )
+
+    if booking.status != "Pending":
+
+        messages.error(
+
+            request,
+
+            "Only Pending bookings can be cancelled.",
+
+        )
+
+        return redirect("customer_dashboard")
+
+    booking.status = "Cancelled"
+
+    booking.save(update_fields=["status"])
+
+    Notification.objects.create(
+
+        customer=customer,
+
+        message=(
+
+            f"Your {booking.service_type} booking for "
+
+            f"{booking.car.car_number} has been cancelled."
+
+        ),
+
+    )
+
+    messages.success(
+
+        request,
+
+        "Your service booking has been cancelled successfully.",
+
+    )
+
+    return redirect("customer_dashboard")
+
+# =========================================================
+
+# CUSTOMER RESCHEDULE BOOKING
+
+# =========================================================
+
+@login_required(login_url="/customer-login/")
+
+def customer_reschedule_booking(request, booking_id):
+
+    customer = get_object_or_404(
+
+        Customer,
+
+        user=request.user,
+
+    )
+
+    booking = get_object_or_404(
+
+        ServiceBooking,
+
+        id=booking_id,
+
+        car__customer=customer,
+
+    )
+
+    if booking.status != "Pending":
+
+        messages.error(
+
+            request,
+
+            "Only Pending bookings can be rescheduled.",
+
+        )
+
+        return redirect("customer_dashboard")
+
+    if request.method == "POST":
+
+        new_date = request.POST.get("booking_date", "").strip()
+
+        if not new_date:
+
+            messages.error(request, "Please select a new booking date.")
+
+            return redirect(
+
+                "customer_reschedule_booking",
+
+                booking_id=booking.id,
+
+            )
+
+        try:
+
+            selected_date = date.fromisoformat(new_date)
+
+        except ValueError:
+
+            messages.error(request, "Please enter a valid date.")
+
+            return redirect(
+
+                "customer_reschedule_booking",
+
+                booking_id=booking.id,
+
+            )
+
+        if selected_date < date.today():
+
+            messages.error(
+
+                request,
+
+                "You cannot select a date in the past.",
+
+            )
+
+            return redirect(
+
+                "customer_reschedule_booking",
+
+                booking_id=booking.id,
+
+            )
+
+        old_date = booking.booking_date
+
+        booking.booking_date = selected_date
+
+        booking.save(update_fields=["booking_date"])
+
+        if old_date != selected_date:
+
+            Notification.objects.create(
+
+                customer=customer,
+
+                message=(
+
+                    f"Your {booking.service_type} booking for "
+
+                    f"{booking.car.car_number} has been rescheduled "
+
+                    f"from {old_date} to {selected_date}."
+
+                ),
+
+            )
+
+        messages.success(
+
+            request,
+
+            "Your service booking has been rescheduled successfully!",
+
+        )
+
+        return redirect("customer_dashboard")
+
+    return render(
+
+        request,
+
+        "customer_reschedule_booking.html",
+
+        {
+
+            "customer": customer,
+
+            "booking": booking,
+
+            "today": date.today(),
+
+        },
+
+    )
+
+# =========================================================
+
+# MECHANIC LOGIN
+
+# =========================================================
+
+def mechanic_login(request):
+
+    if request.user.is_authenticated:
+
+        if hasattr(request.user, "mechanic_profile"):
+
+            return redirect("mechanic_dashboard")
+
+        if request.user.is_staff:
+
+            return redirect("dashboard")
+
+        return redirect("home")
+
+    if request.method == "POST":
+
+        username = request.POST.get("username", "").strip()
+
+        password = request.POST.get("password", "")
+
+        user = authenticate(
+
+            request,
+
+            username=username,
+
+            password=password,
+
+        )
+
+        if user is not None:
+
+            if user.is_staff:
+
+                messages.error(
+
+                    request,
+
+                    "Please use the administrator login page.",
+
+                )
+
+            elif hasattr(user, "mechanic_profile"):
+
+                login(request, user)
+
+                return redirect("mechanic_dashboard")
+
+            else:
+
+                messages.error(
+
+                    request,
+
+                    "This account is not linked to a mechanic.",
+
+                )
+
+        else:
+
+            messages.error(
+
+                request,
+
+                "Invalid username or password.",
+
+            )
+
+    return render(request, "mechanic_login.html")
+
+# =========================================================
+
+# MECHANIC DASHBOARD
+
+# =========================================================
+
+@login_required
+
+def mechanic_dashboard(request):
+
+    if request.user.is_staff:
+
+        return redirect("dashboard")
+
+    if not hasattr(request.user, "mechanic_profile"):
+
+        messages.error(
+
+            request,
+
+            "You are not registered as a mechanic.",
+
+        )
+
+        return redirect("mechanic_login")
+
+    mechanic = request.user.mechanic_profile
+
+    assigned_bookings = ServiceBooking.objects.filter(
+
+        mechanic=mechanic
+
+    ).select_related(
+
+        "car",
+
+        "car__customer",
+
+    ).order_by("-booking_date")
+
+    return render(
+
+        request,
+
+        "mechanic_dashboard.html",
+
+        {
+
+            "mechanic": mechanic,
+
+            "assigned_bookings": assigned_bookings,
+
+        },
+
+    )
+
+# =========================================================
+
+# MECHANIC LOGOUT
+
+# =========================================================
+
+@login_required
+
+def mechanic_logout(request):
+
+    if not hasattr(request.user, "mechanic_profile"):
+
+        return redirect("home")
+
+    logout(request)
+
+    return redirect("mechanic_login")
+
+# =========================================================
+
+# MECHANIC UPDATE BOOKING STATUS
+
+# =========================================================
+
+@login_required
+
+def mechanic_update_booking_status(request, booking_id):
+
+    if request.method != "POST":
+
+        return redirect("mechanic_dashboard")
+
+    if request.user.is_staff:
+
+        return redirect("dashboard")
+
+    if not hasattr(request.user, "mechanic_profile"):
+
+        messages.error(
+
+            request,
+
+            "You are not registered as a mechanic.",
+
+        )
+
+        return redirect("mechanic_login")
+
+    mechanic = request.user.mechanic_profile
+
+    # A mechanic can update only bookings assigned to them.
+
+    booking = get_object_or_404(
+
+        ServiceBooking,
+
+        id=booking_id,
+
+        mechanic=mechanic,
+
+    )
+
+    new_status = request.POST.get("status", "").strip()
+
+    allowed_statuses = [
+
+        "Pending",
+
+        "In Progress",
+
+        "Completed",
+
+    ]
+
+    if new_status in allowed_statuses:
+
+        old_status = booking.status
+
+        booking.status = new_status
+
+        booking.save(update_fields=["status"])
+
+        if old_status != new_status:
+
+            Notification.objects.create(
+
+                customer=booking.car.customer,
+
+                message=(
+
+                    f"Your {booking.service_type} booking for "
+
+                    f"{booking.car.car_number} changed from "
+
+                    f"{old_status} to {new_status}."
+
+                ),
+
+            )
+
+        messages.success(
+
+            request,
+
+            f"Booking status updated to {new_status}.",
+
+        )
+
+    else:
+
+        messages.error(request, "Please select a valid status.")
+
+    return redirect("mechanic_dashboard")
+
+# =========================================================
+
+# CUSTOMER VIEW BILL
+
+# =========================================================
+
+@login_required(login_url="/customer-login/")
+
+def customer_view_bill(request, bill_id):
+
+    customer = get_object_or_404(
+
+        Customer,
+
+        user=request.user,
+
+    )
+
+    bill = get_object_or_404(
+
+        Bill,
+
+        id=bill_id,
+
+        booking__car__customer=customer,
+
+    )
+
+    return render(
+
+        request,
+
+        "customer_bill.html",
+
+        {"bill": bill},
+
+    )
+

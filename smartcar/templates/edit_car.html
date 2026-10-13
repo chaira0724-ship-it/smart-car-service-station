@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Vehicle - Smart Car Service Station</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #222;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            width: 100%;
+            background-color: #111827;
+            padding: 18px 45px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            color: white;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* PAGE */
+
+        .page-container {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 50px 25px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 34px;
+            color: #111827;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* FORM CARD */
+
+        .form-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 35px;
+
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+
+            font-size: 15px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+
+            padding: 13px 15px;
+
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+
+            background-color: white;
+
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        /* BUTTONS */
+
+        .button-area {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+
+            margin-top: 30px;
+        }
+
+        .save-btn {
+            background-color: #2563eb;
+            color: white;
+
+            border: none;
+
+            padding: 13px 24px;
+
+            border-radius: 8px;
+
+            font-size: 15px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .save-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .cancel-btn {
+            background-color: #e5e7eb;
+            color: #374151;
+
+            text-decoration: none;
+
+            padding: 13px 24px;
+
+            border-radius: 8px;
+
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .cancel-btn:hover {
+            background-color: #d1d5db;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            margin-top: 50px;
+
+            background-color: #111827;
+            color: #9ca3af;
+
+            text-align: center;
+
+            padding: 20px;
+
+            font-size: 14px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 700px) {
+
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 18px 20px;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .page-header h1 {
+                font-size: 28px;
+            }
+
+            .form-card {
+                padding: 25px;
+            }
+
+            .button-area {
+                flex-direction: column;
+            }
+
+            .save-btn,
+            .cancel-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+    <!-- NAVBAR -->
+
+    <div class="navbar">
+
+        <div class="logo">
+            🚗 Smart Car Service
+        </div>
+
+        <div class="nav-links">
+
+            <a href="/">Home</a>
+            <a href="/dashboard/">Dashboard</a>
+            <a href="/customers/">Customers</a>
+            <a href="/cars/">Vehicles</a>
+            <a href="/bookings/">Bookings</a>
+            <a href="/mechanics/">Mechanics</a>
+            <a href="/bills/">Billing</a>
+            <a href="/admin/">Admin</a>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+
+    <div class="page-container">
+
+        <div class="page-header">
+
+            <h1>Edit Vehicle</h1>
+
+            <p>
+                Update the vehicle information.
+            </p>
+
+        </div>
+
+
+        <div class="form-card">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+
+                <!-- CUSTOMER -->
+
+                <div class="form-group">
+
+                    <label for="customer">
+                        Customer
+                    </label>
+
+                    <select
+                        id="customer"
+                        name="customer"
+                        required
+                    >
+
+                        {% for customer in customers %}
+
+                        <option
+                            value="{{ customer.id }}"
+                            {% if customer.id == car.customer.id %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ customer.name }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- VEHICLE NUMBER -->
+
+                <div class="form-group">
+
+                    <label for="car_number">
+                        Vehicle Number
+                    </label>
+
+                    <input
+                        type="text"
+                        id="car_number"
+                        name="car_number"
+                        value="{{ car.car_number }}"
+                        placeholder="Example: KA01AB1234"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- BRAND -->
+
+                <div class="form-group">
+
+                    <label for="brand">
+                        Brand
+                    </label>
+
+                    <input
+                        type="text"
+                        id="brand"
+                        name="brand"
+                        value="{{ car.brand }}"
+                        placeholder="Example: Maruti Suzuki"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- MODEL -->
+
+                <div class="form-group">
+
+                    <label for="model">
+                        Model
+                    </label>
+
+                    <input
+                        type="text"
+                        id="model"
+                        name="model"
+                        value="{{ car.model }}"
+                        placeholder="Example: Swift"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- YEAR -->
+
+                <div class="form-group">
+
+                    <label for="year">
+                        Manufacturing Year
+                    </label>
+
+                    <input
+                        type="number"
+                        id="year"
+                        name="year"
+                        value="{{ car.year }}"
+                        placeholder="Example: 2023"
+                        min="1900"
+                        max="2100"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="button-area">
+
+                    <a
+                        href="/cars/"
+                        class="cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="save-btn"
+                    >
+                        Update Vehicle
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <p>
+            © 2026 Smart Car Service Station Management System
+        </p>
+
+        <p>
+            Developed as a BCA Academic Project
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>

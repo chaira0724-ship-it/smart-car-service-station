@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login | Smart Car Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef5fb;
+            padding: 30px 15px;
+        }
+        .container {
+            max-width: 420px;
+            margin: 50px auto;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.12);
+        }
+        h1 { text-align: center; color: #087eaf; }
+        label { display: block; margin-top: 16px; font-weight: bold; }
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 22px;
+            background: #08a9d6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .message { color: #b00020; }
+        .register { text-align: center; margin-top: 18px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Customer Login</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="register">
+            New customer?
+            <a href="/register/">Create an account</a>
+        </div>
+    </div>
+</body>
+</html>
+

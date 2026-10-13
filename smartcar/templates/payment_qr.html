@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Payment QR | Smart Car Service Station</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #111827;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .page {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .payment-card {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            border-radius: 18px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+        }
+
+        .icon {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            font-size: 28px;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 25px;
+        }
+
+        .bill-details {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 9px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #6b7280;
+        }
+
+        .detail-value {
+            font-weight: bold;
+            color: #111827;
+            text-align: right;
+        }
+
+        .amount {
+            font-size: 25px;
+            color: #16a34a;
+        }
+
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .qr-container img {
+            width: 260px;
+            height: 260px;
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+        }
+
+        .scan-text {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: #111827;
+        }
+
+        .upi-text {
+            color: #6b7280;
+            margin-top: 8px;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+            background: #111827;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background: #374151;
+        }
+
+        .note {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        footer {
+            background: #111827;
+            color: #d1d5db;
+            text-align: center;
+            padding: 18px;
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .payment-card {
+                padding: 25px 18px;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .qr-container img {
+                width: 220px;
+                height: 220px;
+            }
+
+            .detail-row {
+                font-size: 13px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🚗 Smart Car Service Station
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">
+                Home
+            </a>
+
+            <a href="{% url 'dashboard' %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'bills' %}">
+                Billing
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <div class="page">
+
+        <div class="payment-card">
+
+            <div class="icon">
+                💳
+            </div>
+
+            <h1 class="title">
+                Payment QR Code
+            </h1>
+
+            <p class="subtitle">
+                Smart Car Service Station
+            </p>
+
+
+            <div class="bill-details">
+
+                <div class="detail-row">
+
+                    <span class="detail-label">
+                        Bill Number
+                    </span>
+
+                    <span class="detail-value">
+                        #{{ bill.id }}
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">
+                        Vehicle
+                    </span>
+
+                    <span class="detail-value">
+                        {{ bill.booking.car.car_number }}
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">
+                        Customer
+                    </span>
+
+                    <span class="detail-value">
+                        {{ bill.booking.car.customer.name }}
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">
+                        Service
+                    </span>
+
+                    <span class="detail-value">
+                        {{ bill.booking.service_type }}
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">
+                        Amount
+                    </span>
+
+                    <span class="detail-value amount">
+                        ₹ {{ bill.total_amount }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="qr-container">
+
+                <img
+                    src="data:image/png;base64,{{ qr_code }}"
+                    alt="UPI Payment QR Code"
+                >
+
+            </div>
+
+
+            <p class="scan-text">
+                📱 Scan this QR code to pay
+            </p>
+
+            <p class="upi-text">
+                UPI ID: {{ upi_id }}
+            </p>
+
+
+            <a
+                href="{% url 'bills' %}"
+                class="back-button"
+            >
+                ← Back to Billing
+            </a>
+
+
+            <p class="note">
+                Scan using a supported UPI payment application.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <footer>
+
+        © 2026 Smart Car Service Station Management System
+
+    </footer>
+
+
+</body>
+
+</html>

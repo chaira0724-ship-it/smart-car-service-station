@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bill | Smart Car Service Station</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .bill {
+            max-width: 750px;
+            margin: auto;
+            padding: 35px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1, h2 {
+            color: #1e3a8a;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 14px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .paid {
+            color: #15803d;
+        }
+
+        .unpaid {
+            color: #b45309;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .secondary {
+            background: #475569;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: white;
+            }
+
+            .bill {
+                max-width: 100%;
+                border: none;
+                box-shadow: none;
+                padding: 10px;
+            }
+
+            .buttons {
+                display: none;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .bill {
+                padding: 20px;
+            }
+
+            .row {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bill">
+
+        <div class="center">
+            <h1>Smart Car Service Station</h1>
+            <p>Customer Service Bill</p>
+            <hr>
+        </div>
+
+        <h2>Bill Details</h2>
+
+        <div class="row">
+            <span>Customer</span>
+            <strong>{{ bill.booking.car.customer.name }}</strong>
+        </div>
+
+        <div class="row">
+            <span>Vehicle Registration</span>
+            <strong>{{ bill.booking.car.car_number }}</strong>
+        </div>
+
+        <div class="row">
+            <span>Vehicle</span>
+            <strong>{{ bill.booking.car.brand }} {{ bill.booking.car.model }}</strong>
+        </div>
+
+        <div class="row">
+            <span>Service Type</span>
+            <strong>{{ bill.booking.service_type }}</strong>
+        </div>
+
+        <div class="row">
+            <span>Booking Date</span>
+            <strong>{{ bill.booking.booking_date }}</strong>
+        </div>
+
+        <div class="row">
+            <span>Service Charge</span>
+            <strong>₹{{ bill.service_charge }}</strong>
+        </div>
+
+        <div class="row">
+            <span>Parts Charge</span>
+            <strong>₹{{ bill.parts_charge }}</strong>
+        </div>
+
+        <div class="row total">
+            <span>Total Amount</span>
+            <span>₹{{ bill.total_amount }}</span>
+        </div>
+
+        <div class="row">
+            <span>Payment Status</span>
+            <span class="status {% if bill.payment_status == 'Paid' %}paid{% else %}unpaid{% endif %}">
+                {{ bill.payment_status }}
+            </span>
+        </div>
+
+        <div class="buttons">
+            <button class="btn" onclick="window.print()">
+                Print / Save as PDF
+            </button>
+
+            <a class="btn secondary"
+               href="{% url 'customer_dashboard' %}">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+</body>
+</html>
+

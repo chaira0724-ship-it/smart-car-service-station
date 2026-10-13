@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Bill | Smart Car Service Station</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #222;
+        }
+
+        /* NAVBAR */
+
+        nav {
+            background: #111827;
+            padding: 18px 50px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #d1d5db;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            max-width: 750px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title h1 {
+            font-size: 32px;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        /* FORM CARD */
+
+        .form-card {
+            background: white;
+            padding: 35px;
+
+            border-radius: 15px;
+
+            box-shadow:
+                0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+
+            color: #374151;
+        }
+
+        input,
+        select {
+            width: 100%;
+
+            padding: 13px 14px;
+
+            border: 1px solid #d1d5db;
+
+            border-radius: 8px;
+
+            font-size: 15px;
+
+            outline: none;
+
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* TOTAL */
+
+        .total-box {
+            background: #f0f7ff;
+
+            border: 1px solid #bfdbfe;
+
+            border-radius: 10px;
+
+            padding: 15px;
+
+            margin-bottom: 22px;
+        }
+
+        .total-box p {
+            color: #374151;
+
+            font-size: 14px;
+
+            margin-bottom: 5px;
+        }
+
+        .total-box h2 {
+            color: #2563eb;
+
+            font-size: 24px;
+        }
+
+        /* BUTTONS */
+
+        .buttons {
+
+            display: flex;
+
+            gap: 15px;
+
+            margin-top: 10px;
+        }
+
+        .btn {
+
+            padding: 13px 22px;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+
+            font-weight: bold;
+
+            border: none;
+
+            cursor: pointer;
+
+            font-size: 15px;
+        }
+
+        .btn-cancel {
+
+            background: #e5e7eb;
+
+            color: #374151;
+        }
+
+        .btn-cancel:hover {
+
+            background: #d1d5db;
+        }
+
+        .btn-save {
+
+            background: #2563eb;
+
+            color: white;
+        }
+
+        .btn-save:hover {
+
+            background: #1d4ed8;
+        }
+
+        /* FOOTER */
+
+        footer {
+
+            margin-top: 70px;
+
+            background: #111827;
+
+            color: #9ca3af;
+
+            text-align: center;
+
+            padding: 20px;
+
+            font-size: 14px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 700px) {
+
+            nav {
+
+                padding: 16px 20px;
+
+                flex-direction: column;
+
+                gap: 15px;
+            }
+
+            .nav-links {
+
+                flex-wrap: wrap;
+
+                justify-content: center;
+
+                gap: 15px;
+            }
+
+            .form-card {
+
+                padding: 25px;
+            }
+
+            .page-title h1 {
+
+                font-size: 26px;
+            }
+
+            .buttons {
+
+                flex-direction: column;
+            }
+
+            .btn {
+
+                width: 100%;
+
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- NAVBAR -->
+
+<nav>
+
+    <div class="logo">
+        🚗 Smart Car Service
+    </div>
+
+    <ul class="nav-links">
+
+        <li>
+            <a href="/">Home</a>
+        </li>
+
+        <li>
+            <a href="/dashboard/">Dashboard</a>
+        </li>
+
+        <li>
+            <a href="/customers/">Customers</a>
+        </li>
+
+        <li>
+            <a href="/cars/">Vehicles</a>
+        </li>
+
+        <li>
+            <a href="/bookings/">Bookings</a>
+        </li>
+
+        <li>
+            <a href="/mechanics/">Mechanics</a>
+        </li>
+
+        <li>
+            <a href="/bills/">Billing</a>
+        </li>
+
+        <li>
+            <a href="/admin/">Admin</a>
+        </li>
+
+    </ul>
+
+</nav>
+
+
+<!-- MAIN -->
+
+<div class="container">
+
+
+    <div class="page-title">
+
+        <h1>💰 Add New Bill</h1>
+
+        <p>
+            Create a bill for a completed service booking
+        </p>
+
+    </div>
+
+
+    <div class="form-card">
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <!-- BOOKING -->
+
+            <div class="form-group">
+
+                <label for="booking">
+                    Service Booking
+                </label>
+
+                <select
+                    name="booking"
+                    id="booking"
+                    required
+                >
+
+                    <option value="">
+                        -- Select Service Booking --
+                    </option>
+
+                    {% for booking in bookings %}
+
+                    <option value="{{ booking.id }}">
+
+                        {{ booking.car.car_number }}
+                        -
+                        {{ booking.service_type }}
+                        -
+                        {{ booking.booking_date }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- SERVICE CHARGE -->
+
+            <div class="form-group">
+
+                <label for="service_charge">
+                    Service Charge (₹)
+                </label>
+
+                <input
+                    type="number"
+                    name="service_charge"
+                    id="service_charge"
+                    step="0.01"
+                    min="0"
+                    placeholder="Enter service charge"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PARTS CHARGE -->
+
+            <div class="form-group">
+
+                <label for="parts_charge">
+                    Parts Charge (₹)
+                </label>
+
+                <input
+                    type="number"
+                    name="parts_charge"
+                    id="parts_charge"
+                    step="0.01"
+                    min="0"
+                    placeholder="Enter parts charge"
+                    required
+                >
+
+            </div>
+
+
+            <!-- TOTAL -->
+
+            <div class="form-group">
+
+                <label for="total_amount">
+                    Total Amount (₹)
+                </label>
+
+                <input
+                    type="number"
+                    name="total_amount"
+                    id="total_amount"
+                    step="0.01"
+                    min="0"
+                    placeholder="Enter total amount"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PAYMENT STATUS -->
+
+            <div class="form-group">
+
+                <label for="payment_status">
+                    Payment Status
+                </label>
+
+                <select
+                    name="payment_status"
+                    id="payment_status"
+                    required
+                >
+
+                    <option value="Unpaid">
+                        Unpaid
+                    </option>
+
+                    <option value="Paid">
+                        Paid
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="buttons">
+
+                <a
+                    href="/bills/"
+                    class="btn btn-cancel"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-save"
+                >
+                    Save Bill
+                </button>
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    © 2026 Smart Car Service Station |
+    BCA Project
+
+</footer>
+
+    <!-- Your existing Add New Bill form -->
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const serviceCharge = document.querySelector(
+            '[name="service_charge"]'
+        );
+
+        const partsCharge = document.querySelector(
+            '[name="parts_charge"]'
+        );
+
+        const totalAmount = document.querySelector(
+            '[name="total_amount"]'
+        );
+
+        if (!serviceCharge || !partsCharge || !totalAmount) {
+            console.warn("Billing fields not found. Check input names.");
+            return;
+        }
+
+        function calculateTotal() {
+            const service = parseFloat(serviceCharge.value) || 0;
+            const parts = parseFloat(partsCharge.value) || 0;
+            totalAmount.value = (service + parts).toFixed(2);
+        }
+
+        serviceCharge.addEventListener("input", calculateTotal);
+        partsCharge.addEventListener("input", calculateTotal);
+
+        calculateTotal();
+    });
+    </script>
+
+</body>
+</html>
+

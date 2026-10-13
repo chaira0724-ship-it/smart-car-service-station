@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{% static 'car-favicon.png' %}">
+    <title>Smart Car Service Station</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        .navbar {
+            width: 100%;
+            background: #111827;
+            padding: 18px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            color: white;
+            font-size: 23px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover {
+            color: #60a5fa;
+        }
+
+        .hero {
+            min-height: 500px;
+            background: linear-gradient(135deg, #111827, #1e40af);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero-content {
+            max-width: 850px;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #60a5fa;
+        }
+
+        .hero p {
+            font-size: 19px;
+            line-height: 1.7;
+            margin-bottom: 35px;
+            color: #e5e7eb;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            padding: 14px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+        }
+
+        .primary-btn {
+            background: #22c5e8;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #0891b2;
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #111827;
+        }
+
+        .secondary-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .register-btn {
+            background: #16a34a;
+            color: white;
+        }
+
+        .register-btn:hover {
+            background: #15803d;
+        }
+
+        .services-section,
+        .features-section {
+            max-width: 1150px;
+            margin: auto;
+            padding: 70px 25px;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 32px;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            color: #666;
+            font-size: 17px;
+            margin-bottom: 40px;
+        }
+
+        .services-grid,
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .service-card,
+        .feature-card {
+            background: white;
+            padding: 30px 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
+            transition: transform 0.2s ease;
+        }
+
+        .service-card:hover,
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .service-icon {
+            font-size: 45px;
+            margin-bottom: 18px;
+        }
+
+        .service-card h3,
+        .feature-card h3 {
+            font-size: 21px;
+            margin-bottom: 12px;
+            color: #111827;
+        }
+
+        .service-card p,
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .about-section {
+            background: white;
+            padding: 70px 25px;
+            text-align: center;
+        }
+
+        .about-content {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .about-content p {
+            color: #555;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .features-grid {
+            margin-top: 40px;
+        }
+
+        .contact-section {
+            background: #111827;
+            color: white;
+            padding: 60px 25px;
+            text-align: center;
+        }
+
+        .contact-section h2 {
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+
+        .contact-section p {
+            margin: 8px 0;
+            color: #d1d5db;
+            font-size: 16px;
+        }
+
+        .footer {
+            background: #080d16;
+            color: #9ca3af;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 900px) {
+            .services-grid,
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero h1 {
+                font-size: 42px;
+            }
+
+            .navbar {
+                padding: 18px 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 14px;
+            }
+
+            .hero {
+                min-height: 450px;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .services-grid,
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <div class="navbar">
+
+        <div class="logo">
+            🚗 Smart Car Service
+        </div>
+
+        <div class="nav-links">
+
+            <a href="/">Home</a>
+
+            {% if request.user.is_authenticated and request.user.is_staff %}
+
+                <a href="/dashboard/">Dashboard</a>
+                <a href="/customers/">Customers</a>
+                <a href="/cars/">Vehicles</a>
+                <a href="/bookings/">Bookings</a>
+                <a href="/mechanics/">Mechanics</a>
+                <a href="/bills/">Billing</a>
+                <a href="/admin/">Admin</a>
+
+            {% elif request.user.is_authenticated %}
+
+                <a href="{% url 'customer_dashboard' %}">My Dashboard</a>
+
+            {% else %}
+
+                <a href="{% url 'customer_login' %}">Customer Login</a>
+                <a href="{% url 'customer_register' %}">Register</a>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+
+            <h1>
+                Smart <span>Car Service</span> Station
+            </h1>
+
+            <p>
+                A smart and efficient solution for managing customers,
+                vehicles, service bookings, mechanics and billing in one place.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="{% url 'customer_login' %}"
+                   class="hero-btn primary-btn">
+                    Book a Service
+                </a>
+
+                {% if request.user.is_authenticated and request.user.is_staff %}
+
+                    <a href="/dashboard/"
+                       class="hero-btn secondary-btn">
+                        View Dashboard
+                    </a>
+
+                {% elif request.user.is_authenticated %}
+
+                    <a href="{% url 'customer_dashboard' %}"
+                       class="hero-btn secondary-btn">
+                        My Dashboard
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'customer_register' %}"
+                       class="hero-btn secondary-btn">
+                        Create Customer Account
+                    </a>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section class="services-section">
+
+        <h2 class="section-title">Our Services</h2>
+
+        <p class="section-description">
+            Professional vehicle services managed through our smart service station system.
+        </p>
+
+        <div class="services-grid">
+
+            <div class="service-card">
+                <div class="service-icon">🔧</div>
+                <h3>General Service</h3>
+                <p>Complete vehicle inspection, maintenance and routine servicing.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🛠️</div>
+                <h3>Engine Repair</h3>
+                <p>Professional engine inspection and repair services.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🚘</div>
+                <h3>Car Maintenance</h3>
+                <p>Regular maintenance to keep vehicles safe and reliable.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🛞</div>
+                <h3>Wheel &amp; Tyre Service</h3>
+                <p>Tyre inspection, replacement and wheel maintenance.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🔋</div>
+                <h3>Battery Service</h3>
+                <p>Battery inspection and replacement support.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🚿</div>
+                <h3>Car Cleaning</h3>
+                <p>Professional vehicle cleaning and maintenance.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="about-section">
+
+        <div class="about-content">
+
+            <h2 class="section-title">
+                About Smart Car Service Station
+            </h2>
+
+            <p>HALLIGAGI, HALLIGOSKARA</p>
+
+            <br>
+
+            <p>
+                The system helps manage customer information, vehicle details,
+                service bookings, mechanics and billing records through a
+                centralized database.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="features-section">
+
+        <h2 class="section-title">Why Use Our System?</h2>
+
+        <div class="features-grid">
+
+            <div class="feature-card">
+                <h3>📊 Easy Management</h3>
+                <p>Manage customers, vehicles, bookings and billing from one centralized system.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>💾 Secure Database</h3>
+                <p>Store and manage service station information using a MySQL database.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>⚡ Faster Operations</h3>
+                <p>Reduce manual work and make service station operations more organized and efficient.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section class="contact-section">
+
+        <h2>Contact Us</h2>
+
+        <p>📍 Mandya, Karnataka</p>
+        <p>📞 +91 7795713875</p>
+        <p>✉️ smartcarservice@gmail.com</p>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <p>© 2026 Smart Car Service Station Management System</p>
+        <p>Developed as a BCA Academic Project</p>
+
+    </footer>
+
+</body>
+</html>
+

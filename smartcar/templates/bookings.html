@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bookings | Smart Car Service Station</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: #111827;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #60a5fa;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1400px;
+            margin: 35px auto;
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 30px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        .add-button {
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .add-button:hover {
+            background: #1d4ed8;
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.07);
+            margin-bottom: 25px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-select {
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: #1f2937;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .status-select:focus {
+            border-color: #2563eb;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-button {
+            background: #111827;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .clear-button {
+            background: #e5e7eb;
+            color: #111827;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .result-text {
+            margin-bottom: 15px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .table-box {
+            background: white;
+            border-radius: 14px;
+            overflow-x: auto;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th {
+            background: #111827;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .edit-button {
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 7px 13px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .edit-button:hover {
+            background: #1d4ed8;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .mechanic-assigned {
+            background: #ede9fe;
+            color: #5b21b6;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .mechanic-none {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        footer {
+            margin-top: 50px;
+            background: #111827;
+            color: #d1d5db;
+            text-align: center;
+            padding: 20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🚗 Smart Car Service Station
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'customers' %}">Customers</a>
+            <a href="{% url 'cars' %}">Vehicles</a>
+            <a href="{% url 'bookings' %}">Bookings</a>
+            <a href="{% url 'mechanics' %}">Mechanics</a>
+            <a href="{% url 'bills' %}">Billing</a>
+            <a href="/admin/">Admin</a>
+
+        </div>
+
+    </nav>
+
+
+    <div class="container">
+
+        <div class="top-section">
+
+            <div>
+
+                <h1 class="page-title">
+                    Service Bookings
+                </h1>
+
+                <p class="subtitle">
+                    Manage vehicle service bookings
+                </p>
+
+            </div>
+
+            <a href="{% url 'add_booking' %}" class="add-button">
+                + Add New Booking
+            </a>
+
+        </div>
+
+
+        <div class="search-box">
+
+            <form method="GET" class="search-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    class="search-input"
+                    placeholder="Search by vehicle, customer, service or description..."
+                    value="{{ search }}"
+                >
+
+                <select
+                    name="status"
+                    class="status-select"
+                    onchange="this.form.submit()">
+
+                    <option value="">All Statuses</option>
+
+                    <option value="Pending"
+                        {% if status == "Pending" %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                    <option value="In Progress"
+                        {% if status == "In Progress" %}selected{% endif %}>
+                        In Progress
+                    </option>
+
+                    <option value="Completed"
+                        {% if status == "Completed" %}selected{% endif %}>
+                        Completed
+                    </option>
+
+                </select>
+
+                <button type="submit" class="search-button">
+                    🔍 Search
+                </button>
+
+                {% if search or status %}
+
+                    <a href="{% url 'bookings' %}" class="clear-button">
+                        Clear
+                    </a>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+
+
+        <div class="table-box">
+
+            {% if bookings %}
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Vehicle</th>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Mechanic</th>
+                            <th>Status</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for booking in bookings %}
+
+                            <tr>
+
+                                <td>
+                                    {{ booking.id }}
+                                </td>
+
+                                <td>
+                                    {{ booking.car.car_number }}
+                                </td>
+
+                                <td>
+                                    {{ booking.car.customer.name }}
+                                </td>
+
+                                <td>
+                                    {{ booking.service_type }}
+                                </td>
+
+                                <td>
+                                    {{ booking.booking_date }}
+                                </td>
+
+                                <td>
+
+                                    {% if booking.mechanic %}
+
+                                        <span class="mechanic-assigned">
+                                            🔧 {{ booking.mechanic.name }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="mechanic-none">
+                                            Not Assigned
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if booking.status == "Completed" %}
+
+                                        <span class="status completed">
+                                            Completed
+                                        </span>
+
+                                    {% elif booking.status == "In Progress" %}
+
+                                        <span class="status progress">
+                                            In Progress
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status pending">
+                                            {{ booking.status }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ booking.description }}
+                                </td>
+
+                                <td>
+
+                                    <a
+                                        href="{% url 'edit_booking' booking.id %}"
+                                        class="edit-button">
+                                        Edit
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            {% else %}
+
+                <div class="empty">
+
+                    <h3>No bookings found</h3>
+
+                    <p>Try a different search term.</p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <footer>
+
+        © 2026 Smart Car Service Station Management System
+
+    </footer>
+
+</body>
+
+</html>
+
+
+   

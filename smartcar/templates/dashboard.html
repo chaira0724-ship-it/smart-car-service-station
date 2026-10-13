@@ -1,0 +1,584 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Car Service Station | Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #243247;
+        }
+
+        nav {
+            background: #142b4a;
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        nav .brand {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 7px;
+            font-size: 14px;
+        }
+
+        nav a:hover { color: #73d0ff; }
+
+        .container {
+            max-width: 1400px;
+            margin: 28px auto;
+            padding: 0 22px;
+        }
+
+        h1 { margin-bottom: 6px; }
+        h2 { margin-top: 0; }
+
+        .muted { color: #66758a; }
+
+        
+.admin-name-nav {
+    display: inline-block;
+    color: #ffcf70;
+    font-weight: bold;
+    margin-left: 12px;
+    font-size: 14px;
+}
+
+.admin-welcome {
+    color: #b22222;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 8px;
+    margin-bottom: 10px;
+}
+
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin: 22px 0;
+        }
+
+        .card, .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(20, 43, 74, 0.08);
+        }
+
+        .card {
+            border-top: 4px solid #2e75cc;
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            color: #52647a;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 0 0 12px;
+        }
+
+        .card a {
+            color: #1769bd;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .progress-row {
+            margin: 12px 0;
+            font-size: 14px;
+        }
+
+        progress {
+            display: block;
+            width: 100%;
+            height: 12px;
+            margin-top: 6px;
+        }
+
+        .panel { margin: 24px 0; }
+
+        .filters {
+            display: flex;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .filters label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .filters input {
+            padding: 11px;
+            border: 1px solid #c8d2df;
+            border-radius: 7px;
+            min-width: 190px;
+            font: inherit;
+        }
+
+        button, .button {
+            border: 0;
+            border-radius: 7px;
+            padding: 12px 18px;
+            background: #1769bd;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        button:hover, .button:hover { background: #105394; }
+
+        .reset {
+            background: #65758b;
+        }
+
+        .reset:hover { background: #49586c; }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            background: #f7faff;
+            border: 1px solid #e2eaf4;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .metric .number {
+            color: #1769bd;
+            margin-top: 8px;
+        }
+
+        .chart-box {
+            min-width: 0;
+            height: 300px;
+            position: relative;
+        }
+
+        .chart-panel h3 { margin-top: 0; }
+
+        .empty {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #66758a;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #66758a;
+        }
+
+        @media (max-width: 850px) {
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .analytics-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 550px) {
+            .grid { grid-template-columns: 1fr; }
+            nav { align-items: flex-start; }
+            nav .links { line-height: 2.2; }
+            .filters, .filters > div { width: 100%; }
+            .filters input { width: 100%; }
+            .filters button, .filters .button { text-align: center; }
+        }
+    </style>
+</head>
+
+<body>
+<nav>
+    <div class="brand">Smart Car Service Station</div>
+    <div class="links">
+        <a href="/">Home</a>
+        <a href="/dashboard/">Dashboard</a>
+        <a href="/customers/">Customers</a>
+        <a href="/cars/">Vehicles</a>
+        <a href="/bookings/">Bookings</a>
+        <a href="/mechanics/">Mechanics</a>
+        <a href="/bills/">Billing</a>
+        <a href="/admin/">Admin</a>
+         <span class="admin-name-nav">Admin: Rakesh D.</span>
+    
+    </div>
+</nav>
+
+<main class="container">
+    <h1>Admin Dashboard</h1>
+    <p class="admin-welcome">Welcome, Rakesh D.!</p>
+    <p class="muted">Monitor service bookings, vehicles, customers, mechanics and billing.</p>
+
+    <section class="grid">
+        <div class="card">
+            <h3>Total Customers</h3>
+            <p class="number">{{ customer_count }}</p>
+            <a href="/customers/">Manage Customers →</a>
+        </div>
+
+        <div class="card">
+            <h3>Total Vehicles</h3>
+            <p class="number">{{ car_count }}</p>
+            <a href="/cars/">Manage Vehicles →</a>
+        </div>
+
+        <div class="card">
+            <h3>Total Bookings</h3>
+            <p class="number">{{ booking_count }}</p>
+            <a href="/bookings/">View Bookings →</a>
+        </div>
+
+        <div class="card">
+            <h3>Total Mechanics</h3>
+            <p class="number">{{ mechanic_count }}</p>
+            <a href="/mechanics/">Manage Mechanics →</a>
+        </div>
+
+        <div class="card">
+            <h3>Total Bills</h3>
+            <p class="number">{{ bill_count }}</p>
+            <a href="/bills/">View Bills →</a>
+        </div>
+
+        <div class="card">
+            <h3>Paid Revenue</h3>
+            <p class="number">₹{{ total_revenue|floatformat:2 }}</p>
+            <a href="/bills/?payment_status=Paid">View Paid Bills →</a>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Booking Status Overview</h2>
+
+        <div class="progress-row">
+            Pending: {{ pending_bookings }}
+            <progress value="{{ pending_bookings }}" max="{{ booking_count|default:1 }}"></progress>
+            <a href="/bookings/?status=Pending">View Pending Bookings</a>
+        </div>
+
+        <div class="progress-row">
+            In Progress: {{ in_progress_bookings }}
+            <progress value="{{ in_progress_bookings }}" max="{{ booking_count|default:1 }}"></progress>
+            <a href="/bookings/?status=In%20Progress">View In Progress Bookings</a>
+        </div>
+
+        <div class="progress-row">
+            Completed: {{ completed_bookings }}
+            <progress value="{{ completed_bookings }}" max="{{ booking_count|default:1 }}"></progress>
+            <a href="/bookings/?status=Completed">View Completed Bookings</a>
+        </div>
+
+        <div class="progress-row">
+            Paid Bills: {{ paid_bills }}
+            <progress value="{{ paid_bills }}" max="{{ bill_count|default:1 }}"></progress>
+            <a href="/bills/?payment_status=Paid">View Paid Bills</a>
+        </div>
+
+        <div class="progress-row">
+            Unpaid Bills: {{ unpaid_bills }}
+            <progress value="{{ unpaid_bills }}" max="{{ bill_count|default:1 }}"></progress>
+            <a href="/bills/?payment_status=Unpaid">View Unpaid Bills</a>
+        </div>
+    </section>
+
+    <section class="panel" id="analytics">
+        <h2>Advanced Analytics</h2>
+        <p class="muted">
+            Choose a date range and click Apply Filters to update the analytics.
+            The dates below should remain selected after submission.
+        </p>
+
+        <form method="GET" action="{% url 'dashboard' %}" class="filters">
+            <div>
+                <label for="start_date">Start Date</label>
+                <input
+                    type="date"
+                    id="start_date"
+                    name="start_date"
+                    value="{{ start_date }}"
+                    max="{{ end_date }}"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="end_date">End Date</label>
+                <input
+                    type="date"
+                    id="end_date"
+                    name="end_date"
+                    value="{{ end_date }}"
+                    max="{% now 'Y-m-d' %}"
+                    required
+                >
+            </div>
+
+            <button type="submit">Apply Filters</button>
+            <a class="button reset" href="{% url 'dashboard' %}#analytics">Reset Dates</a>
+        </form>
+
+        <div class="analytics-grid">
+            <div class="metric">
+                <div>Total Bookings in Selected Period</div>
+                <p class="number">{{ filtered_booking_count }}</p>
+            </div>
+
+            <div class="metric">
+                <div>Completed Bookings</div>
+                <p class="number">{{ filtered_completed_count }}</p>
+            </div>
+
+            <div class="metric">
+                <div>Completion Rate</div>
+                <p class="number">{{ completion_rate }}%</p>
+            </div>
+
+            <div class="metric">
+                <div>Total Billed in Selected Period</div>
+                <p class="number">₹{{ filtered_total_billed|floatformat:2 }}</p>
+            </div>
+
+            <div class="metric">
+                <div>Collected Revenue (Paid Bills)</div>
+                <p class="number">₹{{ collected_revenue|floatformat:2 }}</p>
+            </div>
+
+            <div class="metric">
+                <div>Outstanding Amount (Unpaid Bills)</div>
+                <p class="number">₹{{ outstanding_amount|floatformat:2 }}</p>
+            </div>
+        </div>
+
+        <div class="analytics-grid">
+            <div class="panel chart-panel">
+                <h3>Monthly Bookings</h3>
+                <div class="chart-box" id="bookingChartBox">
+                    <canvas id="monthlyBookingsChart"></canvas>
+                </div>
+                <p class="empty" id="bookingChartEmpty">No bookings in this date range.</p>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3>Monthly Paid Revenue</h3>
+                <div class="chart-box" id="revenueChartBox">
+                    <canvas id="monthlyRevenueChart"></canvas>
+                </div>
+                <p class="empty" id="revenueChartEmpty">No paid revenue in this date range.</p>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3>Bookings by Service Type</h3>
+                <div class="chart-box" id="serviceChartBox">
+                    <canvas id="serviceChart"></canvas>
+                </div>
+                <p class="empty" id="serviceChartEmpty">No service data in this date range.</p>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3>Mechanic Workload</h3>
+                <div class="chart-box" id="mechanicChartBox">
+                    <canvas id="mechanicChart"></canvas>
+                </div>
+                <p class="empty" id="mechanicChartEmpty">No assigned mechanic bookings in this date range.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    Smart Car Service Station Management System
+</footer>
+
+<script>
+    function getChartData(jsonText) {
+        try {
+            return JSON.parse(jsonText);
+        } catch (error) {
+            console.error("Unable to read chart data:", error);
+            return [];
+        }
+    }
+
+    function showChartOrEmpty(chartId, emptyId, labels, values, config) {
+        const canvas = document.getElementById(chartId);
+        const emptyMessage = document.getElementById(emptyId);
+
+        if (!labels.length || !values.length) {
+            canvas.style.display = "none";
+            emptyMessage.style.display = "block";
+            return;
+        }
+
+        canvas.style.display = "block";
+        emptyMessage.style.display = "none";
+
+        new Chart(canvas, {
+            ...config,
+            data: {
+                labels: labels,
+                datasets: config.data.datasets.map(dataset => ({
+                    ...dataset,
+                    data: values
+                }))
+            }
+        });
+    }
+
+    const bookingLabels = getChartData('{{ monthly_booking_labels_json|escapejs }}');
+    const bookingValues = getChartData('{{ monthly_booking_values_json|escapejs }}');
+
+    const revenueLabels = getChartData('{{ monthly_revenue_labels_json|escapejs }}');
+    const revenueValues = getChartData('{{ monthly_revenue_values_json|escapejs }}');
+
+    const serviceLabels = getChartData('{{ service_labels_json|escapejs }}');
+    const serviceValues = getChartData('{{ service_values_json|escapejs }}');
+
+    const mechanicLabels = getChartData('{{ mechanic_labels_json|escapejs }}');
+    const mechanicValues = getChartData('{{ mechanic_values_json|escapejs }}');
+
+    showChartOrEmpty(
+        "monthlyBookingsChart",
+        "bookingChartEmpty",
+        bookingLabels,
+        bookingValues,
+        {
+            type: "line",
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            },
+            data: {
+                datasets: [{
+                    label: "Bookings",
+                    data: bookingValues,
+                    borderColor: "#1769bd",
+                    backgroundColor: "rgba(23,105,189,0.15)",
+                    fill: true,
+                    tension: 0.3
+                }]
+            }
+        }
+    );
+
+    showChartOrEmpty(
+        "monthlyRevenueChart",
+        "revenueChartEmpty",
+        revenueLabels,
+        revenueValues,
+        {
+            type: "bar",
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            },
+            data: {
+                datasets: [{
+                    label: "Paid Revenue (₹)",
+                    data: revenueValues,
+                    backgroundColor: "#2c9b70"
+                }]
+            }
+        }
+    );
+
+    showChartOrEmpty(
+        "serviceChart",
+        "serviceChartEmpty",
+        serviceLabels,
+        serviceValues,
+        {
+            type: "doughnut",
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            },
+            data: {
+                datasets: [{
+                    label: "Bookings",
+                    data: serviceValues,
+                    backgroundColor: [
+                        "#1769bd", "#2c9b70", "#ed9b40", "#8659c5",
+                        "#df5d69", "#42a5b3", "#9ca3af", "#d4b545"
+                    ]
+                }]
+            }
+        }
+    );
+
+    showChartOrEmpty(
+        "mechanicChart",
+        "mechanicChartEmpty",
+        mechanicLabels,
+        mechanicValues,
+        {
+            type: "bar",
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false
+            },
+            data: {
+                datasets: [{
+                    label: "Assigned Bookings",
+                    data: mechanicValues,
+                    backgroundColor: "#8659c5"
+                }]
+            }
+        }
+    );
+
+    // Keep the selected date range valid in the browser.
+    const startInput = document.getElementById("start_date");
+    const endInput = document.getElementById("end_date");
+
+    startInput.addEventListener("change", function () {
+        endInput.min = startInput.value;
+
+        if (endInput.value && endInput.value < startInput.value) {
+            endInput.value = startInput.value;
+        }
+    });
+
+    endInput.addEventListener("change", function () {
+        startInput.max = endInput.value;
+    });
+</script>
+</body>
+</html>
+

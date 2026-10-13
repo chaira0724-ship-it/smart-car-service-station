@@ -1,0 +1,932 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | Smart Car Service Station</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #1e3a8a;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 { margin: 0 0 8px; }
+        .header p { margin: 0; }
+
+        .profile,
+        .section-box {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+            margin-bottom: 22px;
+        }
+
+        .profile h2,
+        .section-heading h2 {
+            margin-top: 0;
+            color: #1e3a8a;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 { margin-bottom: 0; }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover { background: #1d4ed8; }
+        .btn-secondary { background: #475569; }
+        .btn-secondary:hover { background: #334155; }
+        .btn-logout, .cancel-btn { background: #dc2626; }
+        .btn-logout:hover, .cancel-btn:hover { background: #b91c1c; }
+
+        .cancel-btn {
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .table-wrapper { width: 100%; overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e3a8a;
+            text-align: left;
+            padding: 13px;
+            border-bottom: 1px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover { background: #f8fafc; }
+        .empty { text-align: center; color: #64748b; padding: 20px; }
+
+        .status {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .status-completed { background: #dcfce7; color: #166534; }
+        .status-progress { background: #dbeafe; color: #1d4ed8; }
+        .status-cancelled { background: #fee2e2; color: #b91c1c; }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .message.success { color: #166534; background: #dcfce7; }
+        .message.error { color: #b91c1c; background: #fee2e2; }
+        .message.warning { color: #92400e; background: #fef3c7; }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 28px 0;
+        }
+
+        .action-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+        }
+
+        /* Service progress tracker */
+        .progress-cell { min-width: 260px; }
+        .progress-tracker {
+            display: flex;
+            align-items: flex-start;
+            gap: 0;
+            margin: 8px 0;
+            max-width: 390px;
+        }
+
+        .progress-step {
+            flex: 1;
+            position: relative;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.35;
+        }
+
+        .progress-step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            height: 3px;
+            background: #e2e8f0;
+            top: 12px;
+            left: calc(50% + 13px);
+            width: calc(100% - 26px);
+            z-index: 0;
+        }
+
+        .progress-step.done:not(:last-child)::after { background: #16a34a; }
+
+        .progress-dot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            width: 26px;
+            height: 26px;
+            margin: 0 auto 6px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .progress-step.done { color: #166534; }
+        .progress-step.done .progress-dot { background: #16a34a; color: white; }
+        .progress-step.current { color: #1d4ed8; font-weight: bold; }
+        .progress-step.current .progress-dot { background: #2563eb; color: white; }
+
+        .progress-cancelled {
+            display: inline-block;
+            padding: 9px 12px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #991b1b;
+            font-weight: bold;
+        }
+
+        .mechanic-info {
+            margin-top: 8px;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .summary-card strong {
+            display: block;
+            color: #1e3a8a;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .summary-card span { color: #64748b; font-size: 13px; }
+
+        /* Notifications */
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #ffffff;
+        }
+
+        .notification-item.unread {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+        }
+
+        .notification-message { margin: 0; line-height: 1.5; }
+        .notification-meta { margin-top: 5px; font-size: 12px; color: #64748b; }
+
+        .notification-count {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            border-radius: 20px;
+            padding: 4px 9px;
+            font-size: 12px;
+            margin-left: 6px;
+        }
+
+        /* Voice assistant */
+        .voice-box {
+            max-width: 1200px;
+            margin: 0 auto 22px;
+            background: white;
+            border: 2px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+        }
+
+        .voice-box h2 { color: #1e3a8a; margin-top: 0; }
+        .voice-box p { line-height: 1.6; }
+
+        .voice-box button,
+        .voice-box select {
+            padding: 11px 14px;
+            margin: 6px 5px 6px 0;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            font-size: 15px;
+        }
+
+        .voice-box button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .voice-box button:hover { background: #1d4ed8; }
+
+        #voiceStatus {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 12px;
+            border-radius: 8px;
+            min-height: 44px;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .header, .profile, .section-box, .voice-box { padding: 17px; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 24px; }
+            .notification-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- CUSTOMER VOICE ASSISTANT -->
+<section class="voice-box" id="voice-assistant">
+    <h2>🎙️ Voice Assistant / ಧ್ವನಿ ಸಹಾಯಕ / वॉइस असिस्टेंट</h2>
+    <p>Choose your language, press Start Listening, and speak a command.</p>
+
+    <label for="voiceLanguage">Choose Language / ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ / भाषा चुनें:</label>
+    <select id="voiceLanguage">
+        <option value="en-IN">English</option>
+        <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+        <option value="hi-IN">हिन्दी (Hindi)</option>
+    </select>
+
+    <button type="button" id="startVoice">🎤 Start Listening</button>
+    <button type="button" id="stopVoice">Stop</button>
+    <button type="button" id="repeatHelp">Hear Help</button>
+
+    <p id="voiceStatus" role="status" aria-live="polite">
+        Assistant is ready. Press Start Listening.
+    </p>
+
+    <p><strong>Try saying / ಹೀಗೆ ಹೇಳಿ / ऐसे बोलें:</strong></p>
+    <ul>
+        <li>English: “Show my vehicles”, “Show my bookings”, “Check my bill”, “Book a service”.</li>
+        <li>ಕನ್ನಡ: “ನನ್ನ ವಾಹನಗಳು”, “ನನ್ನ ಬುಕಿಂಗ್”, “ನನ್ನ ಬಿಲ್”, “ಸೇವೆ ಬುಕ್ ಮಾಡಿ”.</li>
+        <li>हिन्दी: “मेरी गाड़ी”, “मेरी बुकिंग”, “मेरा बिल”, “सर्विस बुक करो”.</li>
+    </ul>
+    <p><small>Kannada/Hindi speech recognition and spoken replies depend on browser and device language support. Chrome may ask for microphone permission.</small></p>
+</section>
+<!-- END CUSTOMER VOICE ASSISTANT -->
+
+<div class="container">
+
+    <!-- Dashboard Header -->
+    <div class="header">
+        <h1>Customer Dashboard</h1>
+        <p>Smart Car Service Station Management System</p>
+        <p style="margin-top: 10px;">Welcome, {{ customer.name }}!</p>
+    </div>
+
+    <!-- Django Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Customer Profile -->
+    <div class="profile">
+        <h2>My Profile</h2>
+        <p><strong>Name:</strong> {{ customer.name }}</p>
+        <p><strong>Phone:</strong> {{ customer.phone }}</p>
+        <p><strong>Email:</strong> {{ customer.email }}</p>
+        <p><strong>Address:</strong> {{ customer.address }}</p>
+    </div>
+
+    <!-- Quick Summary -->
+    <div class="summary-grid">
+        <div class="summary-card">
+            <strong>{{ cars|length }}</strong>
+            <span>My Vehicles</span>
+        </div>
+        <div class="summary-card">
+            <strong>{{ bookings|length }}</strong>
+            <span>My Service Bookings</span>
+        </div>
+        <div class="summary-card">
+            <strong>{{ bills|length }}</strong>
+            <span>My Bills</span>
+        </div>
+    </div>
+
+    <!-- Customer Notifications -->
+    <div class="section-box" id="notifications">
+        <div class="section-heading">
+            <h2>
+                🔔 My Notifications
+                {% if unread_notifications_count %}
+                    <span class="notification-count">{{ unread_notifications_count }} new</span>
+                {% endif %}
+            </h2>
+        </div>
+
+        {% if notifications %}
+            {% for notification in notifications %}
+                <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+                    <div>
+                        <p class="notification-message">{{ notification.message }}</p>
+                        <div class="notification-meta">
+                            {{ notification.created_at|date:"d M Y, h:i A" }}
+                            ·
+                            {% if notification.is_read %}Read{% else %}Unread{% endif %}
+                        </div>
+                    </div>
+
+                    {% if not notification.is_read %}
+                        <form method="post" action="{% url 'customer_mark_notification_read' notification.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn">Mark as Read</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty">You have no notifications yet. Updates about your bookings and bills will appear here.</p>
+        {% endif %}
+    </div>
+
+    <!-- My Vehicles -->
+    <div class="section-box" id="my-vehicles">
+        <div class="section-heading">
+            <h2>My Vehicles</h2>
+            <a class="btn" href="{% url 'customer_add_vehicle' %}">+ Add Vehicle</a>
+        </div>
+
+        {% if cars %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Registration Number</th>
+                            <th>Brand</th>
+                            <th>Model</th>
+                            <th>Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for car in cars %}
+                            <tr>
+                                <td>{{ car.car_number }}</td>
+                                <td>{{ car.brand }}</td>
+                                <td>{{ car.model }}</td>
+                                <td>{{ car.year }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No vehicles added yet. Click + Add Vehicle to register your car.</p>
+        {% endif %}
+    </div>
+
+    <!-- My Service Bookings -->
+    <div class="section-box" id="my-bookings">
+        <div class="section-heading">
+            <h2>My Service Bookings</h2>
+            <a class="btn" href="{% url 'customer_book_service' %}">+ Book a Service</a>
+        </div>
+
+        {% if bookings %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Service Type</th>
+                            <th>Booking Date</th>
+                            <th>Status</th>
+                            <th>Service Progress</th>
+                            <th>Assigned Mechanic</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                            <tr>
+                                <td>
+                                    {{ booking.car.brand }} {{ booking.car.model }}
+                                    ({{ booking.car.car_number }})
+                                </td>
+                                <td>{{ booking.service_type }}</td>
+                                <td>{{ booking.booking_date }}</td>
+                                <td>
+                                    <span class="status {% if booking.status == 'Completed' %}status-completed{% elif booking.status == 'In Progress' %}status-progress{% elif booking.status == 'Cancelled' %}status-cancelled{% endif %}">
+                                        {{ booking.status }}
+                                    </span>
+                                </td>
+                                <td class="progress-cell">
+                                    {% if booking.status == "Cancelled" %}
+                                        <span class="progress-cancelled">Booking Cancelled</span>
+                                    {% else %}
+                                        <div class="progress-tracker" aria-label="Service progress: {{ booking.status }}">
+                                            <div class="progress-step done {% if booking.status == 'Pending' %}current{% endif %}">
+                                                <div class="progress-dot">✓</div>
+                                                Booking<br>Received
+                                            </div>
+
+                                            <div class="progress-step {% if booking.status == 'In Progress' or booking.status == 'Completed' %}done{% endif %} {% if booking.status == 'In Progress' %}current{% endif %}">
+                                                <div class="progress-dot">{% if booking.status == "In Progress" or booking.status == "Completed" %}✓{% else %}2{% endif %}</div>
+                                                In<br>Progress
+                                            </div>
+
+                                            <div class="progress-step {% if booking.status == 'Completed' %}done current{% endif %}">
+                                                <div class="progress-dot">{% if booking.status == "Completed" %}✓{% else %}3{% endif %}</div>
+                                                Completed
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking.mechanic %}
+                                        <strong>{{ booking.mechanic.name }}</strong>
+                                        {% if booking.mechanic.specialization %}
+                                            <div class="mechanic-info">{{ booking.mechanic.specialization }}</div>
+                                        {% endif %}
+                                    {% else %}
+                                        <span style="color: #64748b;">Not assigned yet</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking.description %}
+                                        {{ booking.description }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking.status == "Pending" %}
+                                        <div class="action-links">
+                                            <a class="btn" href="{% url 'customer_reschedule_booking' booking.id %}">Reschedule</a>
+                                            <form method="post" action="{% url 'customer_cancel_booking' booking.id %}" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="cancel-btn">Cancel Booking</button>
+                                            </form>
+                                        </div>
+                                    {% elif booking.status == "Cancelled" %}
+                                        <span style="color: #dc2626; font-weight: bold;">Cancelled</span>
+                                    {% else %}
+                                        <span style="color: #64748b;">Not available</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">You have no service bookings yet. Click + Book a Service to get started.</p>
+        {% endif %}
+    </div>
+
+    <!-- My Bills -->
+    <div class="section-box" id="my-bills">
+        <div class="section-heading">
+            <h2>My Bills</h2>
+        </div>
+
+        {% if bills %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Service</th>
+                            <th>Service Charge</th>
+                            <th>Parts Charge</th>
+                            <th>Total Amount</th>
+                            <th>Payment Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bill in bills %}
+                            <tr>
+                                <td>{{ bill.booking.car.car_number }}</td>
+                                <td>{{ bill.booking.service_type }}</td>
+                                <td>₹{{ bill.service_charge }}</td>
+                                <td>₹{{ bill.parts_charge }}</td>
+                                <td><strong>₹{{ bill.total_amount }}</strong></td>
+                                <td>
+                                    {% if bill.payment_status == "Paid" %}
+                                        <span style="color: #15803d; font-weight: bold;">Paid</span>
+                                    {% else %}
+                                        <span style="color: #b45309; font-weight: bold;">{{ bill.payment_status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a class="btn" href="{% url 'customer_view_bill' bill_id=bill.id %}">View Bill</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No bills are available yet. Your bill will appear here after one is created.</p>
+        {% endif %}
+    </div>
+
+    <!-- Footer Navigation -->
+    <div class="footer-links">
+        <a class="btn btn-secondary" href="{% url 'home' %}">Home</a>
+        <a class="btn btn-logout" href="{% url 'customer_logout' %}">Logout</a>
+    </div>
+</div>
+
+<script>
+(function () {
+    const startButton = document.getElementById("startVoice");
+    const stopButton = document.getElementById("stopVoice");
+    const helpButton = document.getElementById("repeatHelp");
+    const languageSelect = document.getElementById("voiceLanguage");
+    const statusBox = document.getElementById("voiceStatus");
+
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognition = null;
+
+    function speak(message) {
+        statusBox.textContent = message;
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+
+            const speech = new SpeechSynthesisUtterance(message);
+            speech.lang = languageSelect.value;
+            speech.rate = 0.9;
+
+            window.speechSynthesis.speak(speech);
+        }
+    }
+
+    function help() {
+        const language = languageSelect.value;
+
+        if (language === "kn-IN") {
+            speak("ನನ್ನ ವಾಹನಗಳು, ನನ್ನ ಬುಕಿಂಗ್, ನನ್ನ ಬಿಲ್, ಸೇವೆ ಬುಕ್ ಮಾಡಿ ಅಥವಾ ಅಧಿಸೂಚನೆಗಳು ಎಂದು ಹೇಳಿ.");
+        } else if (language === "hi-IN") {
+            speak("मेरी गाड़ी, मेरी बुकिंग, मेरा बिल, सर्विस बुक करो या सूचनाएं कहें।");
+        } else {
+            speak("Say book a service, show my vehicles, show my bookings, check my bill, or show notifications.");
+        }
+    }
+
+    function goToSection(id, message) {
+        const section = document.getElementById(id);
+
+        if (section) {
+            section.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+            speak(message);
+        } else {
+            speak("Sorry, that section is not available on this page.");
+        }
+    }
+
+    function processCommand(text) {
+        const command = text.toLowerCase().trim();
+        statusBox.textContent = "I heard: " + text;
+
+        // Book a service
+        if (
+            command.includes("book a service") ||
+            command.includes("book service") ||
+            command.includes("schedule service") ||
+            command.includes("ಸರ್ವಿಸ್ ಬುಕ್") ||
+            command.includes("ಸೇವೆ ಬುಕ್") ||
+            command.includes("ಸೇವೆ ಕಾಯ್ದಿರಿಸಿ") ||
+            command.includes("ಸೇವೆ ಬುಕ್ ಮಾಡಿ") ||
+            command.includes("ಸರ್ವಿಸ್ ಬುಕ್ ಮಾಡಿ") ||
+            command.includes("सर्विस बुक") ||
+            command.includes("सेवा बुक") ||
+            command.includes("सर्विस बुक करो") ||
+            command.includes("सेवा बुक करो")
+        ) {
+            const message = languageSelect.value === "kn-IN"
+                ? "ನಿಮ್ಮ ಸೇವೆ ಬುಕ್ ಮಾಡುವ ಪುಟವನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ."
+                : languageSelect.value === "hi-IN"
+                ? "आपकी सर्विस बुक करने का पेज खोला जा रहा है।"
+                : "Opening the service booking page.";
+
+            speak(message);
+            window.location.href = "{% url 'customer_book_service' %}";
+        }
+
+        // Vehicles
+        else if (
+            command.includes("vehicle") ||
+            command.includes("vehicles") ||
+            command.includes("my car") ||
+            command.includes("my cars") ||
+            command.includes("ನನ್ನ ವಾಹನ") ||
+            command.includes("ನನ್ನ ಕಾರು") ||
+            command.includes("ವಾಹನಗಳು") ||
+            command.includes("ನನ್ನ ಗಾಡಿ") ||
+            command.includes("मेरी गाड़ी") ||
+            command.includes("मेरी गाड़ियां") ||
+            command.includes("मेरी गाड़ी") ||
+            command.includes("मेरी कार") ||
+            command.includes("मेरे वाहन") ||
+            command.includes("गाड़ी दिखाओ")
+        ) {
+            const message = languageSelect.value === "kn-IN"
+                ? "ನಿಮ್ಮ ವಾಹನಗಳ ವಿವರಗಳನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ."
+                : languageSelect.value === "hi-IN"
+                ? "आपकी गाड़ियों की जानकारी खोली जा रही है।"
+                : "Opening your vehicles.";
+
+            goToSection("my-vehicles", message);
+        }
+
+        // Bookings and service progress
+        else if (
+            command.includes("booking") ||
+            command.includes("bookings") ||
+            command.includes("progress") ||
+            command.includes("my service") ||
+            command.includes("ನನ್ನ ಬುಕ್ಕಿಂಗ್") ||
+            command.includes("ನನ್ನ ಬುಕಿಂಗ್") ||
+            command.includes("ಬುಕಿಂಗ್‌ಗಳು") ||
+            command.includes("ನನ್ನ ಸೇವೆ") ||
+            command.includes("ನನ್ನ ಬುಕ್ಕಿಂಗ್ ತೋರಿಸಿ") ||
+            command.includes("मेरी बुकिंग") ||
+            command.includes("बुकिंग") ||
+            command.includes("मेरी सर्विस") ||
+            command.includes("बुकिंग दिखाओ")
+        ) {
+            const message = languageSelect.value === "kn-IN"
+                ? "ನಿಮ್ಮ ಸರ್ವಿಸ್ ಬುಕ್ಕಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ."
+                : languageSelect.value === "hi-IN"
+                ? "आपकी सर्विस बुकिंग खोली जा रही हैं।"
+                : "Opening your service bookings.";
+
+            goToSection("my-bookings", message);
+        }
+
+        // Bills and payments
+        else if (
+            command.includes("bill") ||
+            command.includes("payment") ||
+            command.includes("ನನ್ನ ಬಿಲ್") ||
+            command.includes("ಬಿಲ್") ||
+            command.includes("ಹಣ ಪಾವತಿ") ||
+            command.includes("ಬಿಲ್ ತೋರಿಸಿ") ||
+            command.includes("मेरा बिल") ||
+            command.includes("मेरे बिल") ||
+            command.includes("बिल") ||
+            command.includes("भुगतान") ||
+            command.includes("बिल दिखाओ")
+        ) {
+            const message = languageSelect.value === "kn-IN"
+                ? "ನಿಮ್ಮ ಬಿಲ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ."
+                : languageSelect.value === "hi-IN"
+                ? "आपके बिल खोले जा रहे हैं।"
+                : "Opening your bills.";
+
+            goToSection("my-bills", message);
+        }
+
+        // Notifications
+        else if (
+            command.includes("notification") ||
+            command.includes("notifications") ||
+            command.includes("ಅಧಿಸೂಚನೆ") ||
+            command.includes("ಸೂಚನೆಗಳು") ||
+            command.includes("ನೋಟಿಫಿಕೇಶನ್") ||
+            command.includes("मेरी सूचना") ||
+            command.includes("सूचनाएं") ||
+            command.includes("सूचना") ||
+            command.includes("नोटिफिकेशन")
+        ) {
+            const message = languageSelect.value === "kn-IN"
+                ? "ನಿಮ್ಮ ಅಧಿಸೂಚನೆಗಳನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ."
+                : languageSelect.value === "hi-IN"
+                ? "आपकी सूचनाएं खोली जा रही हैं।"
+                : "Opening your notifications.";
+
+            goToSection("notifications", message);
+        }
+
+        // Help
+        else if (
+            command.includes("help") ||
+            command.includes("ಸಹಾಯ") ||
+            command.includes("ಸಹಾಯ ಮಾಡಿ") ||
+            command.includes("ಮಾರ್ಗದರ್ಶನ") ||
+            command.includes("मदद") ||
+            command.includes("मदद करो") ||
+            command.includes("सहायता")
+        ) {
+            help();
+        }
+
+        // Unknown command
+        else {
+            const message = languageSelect.value === "kn-IN"
+                ? "ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನನ್ನ ವಾಹನಗಳು, ನನ್ನ ಬುಕಿಂಗ್, ನನ್ನ ಬಿಲ್ ಅಥವಾ ಸಹಾಯ ಎಂದು ಹೇಳಿ."
+                : languageSelect.value === "hi-IN"
+                ? "माफ कीजिए, समझ नहीं आया। कृपया मेरी गाड़ी, मेरी बुकिंग, मेरा बिल या मदद कहें।"
+                : "Sorry, I did not understand. Please say vehicles, bookings, bills, notifications, or help.";
+
+            speak(message);
+        }
+    }
+
+    // Start voice recognition
+    startButton.addEventListener("click", function () {
+        if (!SpeechRecognition) {
+            speak("Speech recognition is not supported by this browser. Please try Google Chrome.");
+            return;
+        }
+
+        if (recognition) {
+            try {
+                recognition.stop();
+            } catch (error) {}
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = languageSelect.value;
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 3;
+
+        recognition.onstart = function () {
+            const message = languageSelect.value === "kn-IN"
+                ? "ಕೇಳುತ್ತಿದ್ದೇನೆ. ಈಗ ಮಾತನಾಡಿ."
+                : languageSelect.value === "hi-IN"
+                ? "मैं सुन रहा हूं। अब बोलिए।"
+                : "Listening. Please speak now.";
+
+            statusBox.textContent = message;
+        };
+
+        recognition.onresult = function (event) {
+            processCommand(event.results[0][0].transcript);
+        };
+
+        recognition.onerror = function (event) {
+            if (event.error === "not-allowed") {
+                speak("Please allow microphone access in your browser settings.");
+            } else if (event.error === "language-not-supported") {
+                const message = languageSelect.value === "kn-IN"
+                    ? "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ."
+                    : languageSelect.value === "hi-IN"
+                    ? "इस ब्राउज़र में हिंदी वॉइस रिकग्निशन समर्थित नहीं है।"
+                    : "This language is not supported by the browser's speech recognition service.";
+
+                statusBox.textContent = message;
+            } else {
+                statusBox.textContent =
+                    "Voice issue: " + event.error +
+                    ". Please try again or use the dashboard links.";
+            }
+        };
+
+        recognition.onend = function () {
+            // Press Start Listening again to speak another command.
+        };
+
+        try {
+            recognition.start();
+        } catch (error) {
+            statusBox.textContent =
+                "Could not start listening. Please press Start Listening again.";
+        }
+    });
+
+    // Stop listening and speaking
+    stopButton.addEventListener("click", function () {
+        if (recognition) {
+            try {
+                recognition.stop();
+            } catch (error) {}
+        }
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+
+        statusBox.textContent = "Voice assistant stopped.";
+    });
+
+    // Hear voice commands
+    helpButton.addEventListener("click", help);
+
+    // Language changed
+    languageSelect.addEventListener("change", function () {
+        const message = languageSelect.value === "kn-IN"
+            ? "ಕನ್ನಡ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. ಈಗ Start Listening ಒತ್ತಿ ಮಾತನಾಡಿ."
+            : languageSelect.value === "hi-IN"
+            ? "हिंदी चुनी गई है। अब Start Listening दबाकर बोलें।"
+            : "English selected. Press Start Listening and speak.";
+
+        statusBox.textContent = message;
+    });
+})();
+</script>
+
+</body>
+</html>
+

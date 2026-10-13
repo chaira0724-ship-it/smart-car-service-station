@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mechanic Dashboard | Smart Car Service Station</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            color: #263238;
+        }
+
+        header {
+            background: #172b4d;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        header p {
+            margin: 7px 0 0;
+            color: #dce6f5;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+            margin-bottom: 25px;
+        }
+
+        .welcome-card h2 {
+            margin-top: 0;
+            color: #172b4d;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .section-title {
+            margin: 28px 0 18px;
+            color: #172b4d;
+        }
+
+        .booking-card {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+            border-left: 5px solid #2471a3;
+        }
+
+        .booking-card h3 {
+            margin-top: 0;
+            color: #2471a3;
+        }
+
+        .booking-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .detail {
+            background: #f7f9fc;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #34495e;
+        }
+
+        .status-form {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .status-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .status-form select {
+            width: 100%;
+            max-width: 350px;
+            padding: 11px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            background: white;
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+
+        .update-btn {
+            display: block;
+            background: #2471a3;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .update-btn:hover {
+            background: #1a5276;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 35px 20px;
+            text-align: center;
+            border-radius: 10px;
+            color: #666;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .booking-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>🚗 Smart Car Service Station</h1>
+        <p>Mechanic Dashboard</p>
+    </div>
+
+    <a href="{% url 'mechanic_logout' %}" class="logout-btn">
+        Logout
+    </a>
+</header>
+
+<main class="container">
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message
+                    {% if message.tags == 'success' %}success
+                    {% elif message.tags == 'error' %}error
+                    {% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="welcome-card">
+        <h2>Welcome, {{ mechanic.name }}!</h2>
+
+        <p>
+            View your assigned service bookings and update their progress
+            as you work on each vehicle.
+        </p>
+
+        <p>
+            <strong>Specialization:</strong>
+            {{ mechanic.specialization }}
+        </p>
+
+        <p>
+            <strong>Assigned Bookings:</strong>
+            {{ assigned_bookings|length }}
+        </p>
+    </section>
+
+    <h2 class="section-title">My Assigned Services</h2>
+
+    {% for booking in assigned_bookings %}
+
+        <section class="booking-card">
+
+            <h3>Booking #{{ booking.id }}</h3>
+
+            <div class="booking-details">
+
+                <div class="detail">
+                    <strong>Customer</strong>
+                    {{ booking.car.customer.name }}
+                </div>
+
+                <div class="detail">
+                    <strong>Vehicle Number</strong>
+                    {{ booking.car.car_number }}
+                </div>
+
+                <div class="detail">
+                    <strong>Vehicle</strong>
+                    {{ booking.car.brand }} {{ booking.car.model }}
+                </div>
+
+                <div class="detail">
+                    <strong>Manufacturing Year</strong>
+                    {{ booking.car.year }}
+                </div>
+
+                <div class="detail">
+                    <strong>Service Type</strong>
+                    {{ booking.service_type }}
+                </div>
+
+                <div class="detail">
+                    <strong>Booking Date</strong>
+                    {{ booking.booking_date|date:"d M Y" }}
+                </div>
+
+                <div class="detail">
+                    <strong>Current Status</strong>
+                    {{ booking.status }}
+                </div>
+
+                <div class="detail">
+                    <strong>Description</strong>
+
+                    {% if booking.description %}
+                        {{ booking.description }}
+                    {% else %}
+                        No additional description
+                    {% endif %}
+                </div>
+
+            </div>
+
+            {% if booking.status == "Cancelled" %}
+                <p><strong>This booking has been cancelled.</strong></p>
+            {% else %}
+
+                <form
+                    method="POST"
+                    action="{% url 'mechanic_update_booking_status' booking.id %}"
+                    class="status-form"
+                >
+                    {% csrf_token %}
+
+                    <label for="status-{{ booking.id }}">
+    Update Service Status:
+</label>
+
+<form method="POST"
+      action="{% url 'mechanic_update_booking_status' booking.id %}">
+    {% csrf_token %}
+
+    <select name="status"
+            id="status-{{ booking.id }}"
+            required>
+        <option value="">-- Select Status --</option>
+        <option value="Pending"
+            {% if booking.status == "Pending" %}selected{% endif %}>
+            Pending
+        </option>
+        <option value="In Progress"
+            {% if booking.status == "In Progress" %}selected{% endif %}>
+            In Progress
+        </option>
+        <option value="Completed"
+            {% if booking.status == "Completed" %}selected{% endif %}>
+            Completed
+        </option>
+    </select>
+
+    <button type="submit">Update Status</button>
+</form>
+            {% endif %}
+
+        </section>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <h3>No Assigned Bookings Yet</h3>
+
+            <p>
+                You currently have no service bookings assigned to you.
+                Please check again after the administrator assigns a booking.
+            </p>
+        </div>
+
+    {% endfor %}
+
+</main>
+
+<footer>
+    &copy; {% now "Y" %} Smart Car Service Station Management System
+</footer>
+
+</body>
+</html>
+
+
