@@ -1,0 +1,172 @@
+/* Smart Car Service Station - Django Admin Light Theme */
+
+:root {
+    color-scheme: light;
+    --primary: #2563eb;
+    --secondary: #1d4ed8;
+    --accent: #2563eb;
+    --primary-fg: #ffffff;
+    --body-fg: #334155;
+    --body-bg: #f4f7fb;
+    --body-quiet-color: #64748b;
+    --body-loud-color: #0f172a;
+    --header-color: #ffffff;
+    --header-branding-color: #0f172a;
+    --header-bg: #ffffff;
+    --header-link-color: #1e293b;
+    --breadcrumbs-fg: #475569;
+    --breadcrumbs-link-fg: #1d4ed8;
+    --breadcrumbs-bg: #eaf0f8;
+    --link-fg: #2563eb;
+    --link-hover-color: #1d4ed8;
+    --link-selected-fg: #1d4ed8;
+    --hairline-color: #e2e8f0;
+    --border-color: #cbd5e1;
+    --darkened-bg: #f1f5f9;
+    --selected-bg: #dbeafe;
+    --selected-row: #eff6ff;
+    --button-fg: #ffffff;
+    --button-bg: #2563eb;
+    --button-hover-bg: #1d4ed8;
+    --default-button-bg: #2563eb;
+    --default-button-hover-bg: #1d4ed8;
+    --close-button-bg: #64748b;
+    --close-button-hover-bg: #475569;
+    --delete-button-bg: #dc2626;
+    --delete-button-hover-bg: #b91c1c;
+    --object-tools-fg: #ffffff;
+    --object-tools-bg: #2563eb;
+    --object-tools-hover-bg: #1d4ed8;
+}
+
+body,
+#container {
+    background: #f4f7fb !important;
+    color: #334155 !important;
+}
+
+#header {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+#header a:link,
+#header a:visited,
+#user-tools,
+#user-tools a {
+    color: #1e293b !important;
+}
+
+#branding h1,
+#branding h1 a:link,
+#branding h1 a:visited {
+    color: #0f172a !important;
+    font-weight: 700;
+}
+
+div.breadcrumbs {
+    background: #eaf0f8 !important;
+    color: #475569 !important;
+}
+
+div.breadcrumbs a {
+    color: #1d4ed8 !important;
+}
+
+.module,
+.inline-group,
+#changelist,
+.submit-row,
+fieldset {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.module caption,
+.module h2 {
+    background: #eaf2ff !important;
+    color: #1e3a8a !important;
+}
+
+table thead th {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+input,
+textarea,
+select,
+.vTextField,
+.vLargeTextField {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 5px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #2563eb !important;
+    outline: 2px solid #bfdbfe;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button,
+button {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-radius: 5px;
+    border: none;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+a.button:hover,
+button:hover {
+    background: #1d4ed8 !important;
+}
+
+#content h1,
+#content h2,
+#content h3 {
+    color: #0f172a;
+}
+
+#content a:link,
+#content a:visited {
+    color: #2563eb;
+}
+
+#content-related {
+    background: #f4f7fb;
+}
+
+.login #container {
+    background: #ffffff !important;
+}
+
+.login #content {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    padding: 25px;
+}
+
+.messagelist li {
+    border-radius: 5px;
+}
+
+

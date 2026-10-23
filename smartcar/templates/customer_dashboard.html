@@ -576,53 +576,78 @@
         {% endif %}
     </div>
 
-    <!-- My Bills -->
-    <div class="section-box" id="my-bills">
-        <div class="section-heading">
-            <h2>My Bills</h2>
-        </div>
-
-        {% if bills %}
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Vehicle</th>
-                            <th>Service</th>
-                            <th>Service Charge</th>
-                            <th>Parts Charge</th>
-                            <th>Total Amount</th>
-                            <th>Payment Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for bill in bills %}
-                            <tr>
-                                <td>{{ bill.booking.car.car_number }}</td>
-                                <td>{{ bill.booking.service_type }}</td>
-                                <td>₹{{ bill.service_charge }}</td>
-                                <td>₹{{ bill.parts_charge }}</td>
-                                <td><strong>₹{{ bill.total_amount }}</strong></td>
-                                <td>
-                                    {% if bill.payment_status == "Paid" %}
-                                        <span style="color: #15803d; font-weight: bold;">Paid</span>
-                                    {% else %}
-                                        <span style="color: #b45309; font-weight: bold;">{{ bill.payment_status }}</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <a class="btn" href="{% url 'customer_view_bill' bill_id=bill.id %}">View Bill</a>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <p class="empty">No bills are available yet. Your bill will appear here after one is created.</p>
-        {% endif %}
+    
+<!-- My Bills -->
+<div class="section-box" id="my-bills">
+    <div class="section-heading">
+        <h2>My Bills</h2>
     </div>
+
+    {% if bills %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Vehicle</th>
+                        <th>Service</th>
+                        <th>Service Charge</th>
+                        <th>Parts Charge</th>
+                        <th>Total Amount</th>
+                        <th>Payment Status</th>
+                        <th>Payment QR</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in bills %}
+                    <tr>
+                        <td>{{ bill.booking.car.car_number }}</td>
+                        <td>{{ bill.booking.service_type }}</td>
+                        <td>₹{{ bill.service_charge }}</td>
+                        <td>₹{{ bill.parts_charge }}</td>
+                        <td><strong>₹{{ bill.total_amount }}</strong></td>
+
+                        <td>
+                            {% if bill.payment_status == "Paid" %}
+                                <span style="color:#15803d;font-weight:bold;">
+                                    Paid
+                                </span>
+                            {% else %}
+                                <span style="color:#b45309;font-weight:bold;">
+                                    {{ bill.payment_status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if bill.payment_status != "Paid" %}
+                                <a class="btn"
+                                   href="{% url 'payment_qr' bill_id=bill.id %}">
+                                    Show QR Code
+                                </a>
+                            {% else %}
+                                <span style="color:#15803d;">Payment complete</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a class="btn"
+                               href="{% url 'customer_view_bill' bill_id=bill.id %}">
+                                View Bill
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">
+            No bills are available yet. Your bill will appear here after one is created.
+        </p>
+    {% endif %}
+</div>
+
 
     <!-- Footer Navigation -->
     <div class="footer-links">

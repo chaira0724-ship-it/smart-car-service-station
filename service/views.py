@@ -24,7 +24,7 @@ from django.db import IntegrityError, transaction
 
 from django.db.models import Q, Sum
 
-from django.http import HttpResponse
+from django.http import HttpResponseForbidden
 
 from django.shortcuts import render, redirect, get_object_or_404
 
@@ -1020,66 +1020,57 @@ def dashboard(request):
     return render(request, "dashboard.html", context)
 
 
-
-@admin_required
-
+@login_required
 def payment_qr(request, bill_id):
+    from django.contrib.auth.decorators import login_required
+    from django.http import HttpResponseForbidden
 
     bill = get_object_or_404(Bill, id=bill_id)
 
-    # Keep your existing UPI ID.
+    # Allow staff/admin to access bills.
+    if not request.user.is_staff:
+        # Find the customer profile linked to the logged-in account.
+        customer = get_object_or_404(
+            Customer,
+            user=request.user
+        )
+
+        # Allow access only if this bill belongs to that customer.
+        if bill.booking.car.customer_id != customer.id:
+            return HttpResponseForbidden(
+                "You are not allowed to access this bill's QR code."
+            )
 
     upi_id = "chaitra.sahukar@ptyes"
 
-    upi_data = urlencode(
-
-        {
-
-            "pa": upi_id,
-
-            "pn": "Smart Car Service Station",
-
-            "am": str(bill.total_amount),
-
-            "cu": "INR",
-
-            "tn": f"Car Service Bill {bill.id}",
-
-        }
-
-    )
+    upi_data = urlencode({
+        "pa": upi_id,
+        "pn": "Smart Car Service Station",
+        "am": str(bill.total_amount),
+        "cu": "INR",
+        "tn": f"Car Service Bill {bill.id}",
+    })
 
     upi_url = f"upi://pay?{upi_data}"
 
     qr = qrcode.make(upi_url)
-
     buffer = BytesIO()
-
     qr.save(buffer, format="PNG")
 
     qr_base64 = base64.b64encode(
-
         buffer.getvalue()
-
     ).decode()
 
     return render(
-
         request,
-
         "payment_qr.html",
-
         {
-
             "bill": bill,
-
             "upi_id": upi_id,
-
             "qr_code": qr_base64,
-
         },
-
     )
+
 
 # =========================================================
 
