@@ -1,12 +1,12 @@
 
 
-from datetime import date
-
 from decimal import Decimal, InvalidOperation
 
 from io import BytesIO
 
 import base64
+
+import os
 
 from urllib.parse import urlencode
 
@@ -20,6 +20,10 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 
 from django.contrib.auth.models import User
 
+from django.contrib.auth.password_validation import validate_password
+
+from django.core.exceptions import ValidationError
+
 from django.db import IntegrityError, transaction
 
 from django.db.models import Q, Sum
@@ -32,7 +36,7 @@ import json
 
 from datetime import date, timedelta
 
-from django.db.models import Sum, Count
+from django.db.models import Count
 
 from django.db.models.functions import TruncMonth
 
@@ -810,21 +814,93 @@ def edit_bill(request, bill_id):
 
         )
 
+        if booking.status != "Completed":
+
+            messages.error(
+
+                request,
+
+                "A bill can only be created for a completed service.",
+
+            )
+
+            return redirect("bills")
+
+        if Bill.objects.filter(booking=booking).exclude(id=bill.id).exists():
+
+            messages.error(
+
+                request,
+
+                "A bill already exists for this booking.",
+
+            )
+
+            return redirect("bills")
+
+        try:
+
+            service_charge = Decimal(
+
+                request.POST.get("service_charge", "0")
+
+            )
+
+            parts_charge = Decimal(
+
+                request.POST.get("parts_charge", "0")
+
+            )
+
+            # is_finite first: comparing NaN raises InvalidOperation.
+
+            if not (
+
+                service_charge.is_finite()
+
+                and parts_charge.is_finite()
+
+                and service_charge >= 0
+
+                and parts_charge >= 0
+
+            ):
+
+                raise ValueError
+
+        except (InvalidOperation, TypeError, ValueError):
+
+            messages.error(
+
+                request,
+
+                "Please enter valid, non-negative charges.",
+
+            )
+
+            return redirect("bills")
+
+        payment_status = request.POST.get("payment_status")
+
+        if payment_status not in ["Paid", "Unpaid"]:
+
+            payment_status = "Unpaid"
+
         bill.booking = booking
 
-        bill.service_charge = request.POST.get("service_charge")
+        bill.service_charge = service_charge
 
-        bill.parts_charge = request.POST.get("parts_charge")
+        bill.parts_charge = parts_charge
 
-        bill.total_amount = request.POST.get("total_amount")
+        # Calculate the total on the server.
 
-        bill.payment_status = (
+        bill.total_amount = service_charge + parts_charge
 
-            request.POST.get("payment_status") or "Unpaid"
-
-        )
+        bill.payment_status = payment_status
 
         bill.save()
+
+        messages.success(request, "Bill updated successfully!")
 
         return redirect("bills")
 
@@ -1022,9 +1098,6 @@ def dashboard(request):
 
 @login_required
 def payment_qr(request, bill_id):
-    from django.contrib.auth.decorators import login_required
-    from django.http import HttpResponseForbidden
-
     bill = get_object_or_404(Bill, id=bill_id)
 
     # Allow staff/admin to access bills.
@@ -1041,7 +1114,7 @@ def payment_qr(request, bill_id):
                 "You are not allowed to access this bill's QR code."
             )
 
-    upi_id = "chaitra.sahukar@ptyes"
+    upi_id = os.getenv("UPI_ID", "chaitra.sahukar@ptyes")
 
     upi_data = urlencode({
         "pa": upi_id,
@@ -1136,15 +1209,21 @@ def customer_register(request):
 
             return render(request, "register.html")
 
-        if len(password) < 8:
+        try:
 
-            messages.error(
+            validate_password(
 
-                request,
+                password,
 
-                "Password must contain at least 8 characters.",
+                User(username=requested_username, email=email),
 
             )
+
+        except ValidationError as error:
+
+            for message in error.messages:
+
+                messages.error(request, message)
 
             return render(request, "register.html")
 
@@ -2113,6 +2192,26 @@ def mechanic_update_booking_status(request, booking_id):
         mechanic=mechanic,
 
     )
+
+    # Cancelled or billed bookings are closed.
+
+    if (
+
+        booking.status == "Cancelled"
+
+        or Bill.objects.filter(booking=booking).exists()
+
+    ):
+
+        messages.error(
+
+            request,
+
+            "This booking can no longer be updated.",
+
+        )
+
+        return redirect("mechanic_dashboard")
 
     new_status = request.POST.get("status", "").strip()
 

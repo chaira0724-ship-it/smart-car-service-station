@@ -1,3 +1,97 @@
-from django.test import TestCase
+import re
+from datetime import date
+from decimal import Decimal
 
-# Create your tests here.
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.contrib.staticfiles import finders
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from .models import Bill, Car, Customer, Mechanic, ServiceBooking
+
+
+# Plain storage so page tests don't need collectstatic.
+PLAIN_STATIC = override_settings(STORAGES={
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+})
+
+
+class StaticFilesTests(TestCase):
+
+    def test_every_static_tag_points_to_a_real_file(self):
+        # A missing file 500s the page in production (manifest storage).
+        pattern = re.compile(r"""{%\s*static\s+['"]([^'"]+)['"]""")
+        for template in (settings.BASE_DIR / "smartcar" / "templates").rglob("*.html"):
+            for path in pattern.findall(template.read_text(encoding="utf-8")):
+                self.assertIsNotNone(finders.find(path), f"{template.name}: {path}")
+
+
+@PLAIN_STATIC
+class PublicPageTests(TestCase):
+
+    def test_public_pages_load(self):
+        for name in ["home", "customer_login", "customer_register", "mechanic_login"]:
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+
+
+@PLAIN_STATIC
+class RegisterTests(TestCase):
+
+    def test_common_password_is_rejected(self):
+        self.client.post(reverse("customer_register"), {
+            "name": "Asha", "phone": "9000000001", "email": "asha@example.com",
+            "address": "Pune", "username": "asha",
+            "password": "password123", "confirm_password": "password123",
+        })
+        self.assertFalse(User.objects.filter(username="asha").exists())
+
+
+class BillingAndStatusTests(TestCase):
+
+    def setUp(self):
+        customer = Customer.objects.create(
+            name="Ravi", phone="9000000002", email="ravi@example.com", address="Pune",
+        )
+        car = Car.objects.create(
+            customer=customer, car_number="MH12AB1234", brand="Maruti", model="Swift", year=2020,
+        )
+        mechanic_user = User.objects.create_user("mech", password="Strong-pass-123")
+        self.mechanic = Mechanic.objects.create(
+            user=mechanic_user, name="Sam", phone="9000000003", specialization="Engine",
+        )
+        self.booking = ServiceBooking.objects.create(
+            car=car, service_type="Oil Change", booking_date=date.today(),
+            status="Completed", mechanic=self.mechanic,
+        )
+        self.bill = Bill.objects.create(
+            booking=self.booking, service_charge=100, parts_charge=50, total_amount=150,
+        )
+        self.admin = User.objects.create_user("admin", password="Strong-pass-123", is_staff=True)
+
+    def edit_bill(self, **fields):
+        data = {"booking": self.booking.id, "service_charge": "200", "parts_charge": "30",
+                "total_amount": "1", "payment_status": "Paid", **fields}
+        self.client.force_login(self.admin)
+        self.client.post(reverse("edit_bill", args=[self.bill.id]), data)
+        self.bill.refresh_from_db()
+
+    def test_edit_bill_calculates_total_on_server(self):
+        self.edit_bill()
+        self.assertEqual(self.bill.total_amount, Decimal("230"))
+        self.assertEqual(self.bill.payment_status, "Paid")
+
+    def test_edit_bill_rejects_bad_charges(self):
+        for bad in ["-5", "abc", "NaN"]:
+            self.edit_bill(service_charge=bad)
+            self.assertEqual(self.bill.total_amount, Decimal("150"), bad)
+
+    def test_mechanic_cannot_reopen_billed_booking(self):
+        self.client.force_login(self.mechanic.user)
+        self.client.post(
+            reverse("mechanic_update_booking_status", args=[self.booking.id]),
+            {"status": "Pending"},
+        )
+        self.booking.refresh_from_db()
+        self.assertEqual(self.booking.status, "Completed")
