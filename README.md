@@ -27,8 +27,8 @@ Live demo: https://smart-car-service-station.onrender.com
 ## Tech stack
 
 - Python 3.12+, Django 6.1
-- MySQL (via `mysqlclient`)
-- WhiteNoise for static files, Gunicorn in production
+- MySQL (via the pure-Python `PyMySQL` driver)
+- WhiteNoise for static files; runs on Vercel or with Gunicorn (Render)
 - `qrcode` + Pillow for UPI payment QR codes
 
 ## Project structure
@@ -54,7 +54,7 @@ requirements.txt
    source venv/bin/activate     # macOS/Linux
    ```
 
-2. Install dependencies (`mysqlclient` needs MySQL client libraries installed on your machine):
+2. Install dependencies:
 
    ```bash
    pip install -r requirements.txt
@@ -97,6 +97,8 @@ requirements.txt
 | `DEBUG` | No | `True` for local development. Defaults to `False`. |
 | `ALLOWED_HOSTS` | No | Comma-separated hostnames. Defaults to `127.0.0.1,localhost`. Render's hostname is added automatically. |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | Yes | MySQL connection details. |
+| `DB_SSL` | For hosted MySQL | `True` to connect over TLS (needed by most cloud MySQL providers). |
+| `DB_SSL_CA` | No | Path to the provider's CA certificate, if it isn't signed by a public CA (e.g. Aiven's `ca.pem`). |
 | `UPI_ID` | No | UPI ID that payment QR codes pay to. |
 
 ## Running tests
@@ -107,11 +109,27 @@ python manage.py test service
 
 Tests need a MySQL user that can create a test database.
 
+## Deploying to Vercel
+
+1. Import the GitHub repo at https://vercel.com/new. No build settings are needed; `vercel.json` routes every request to `smartcar/wsgi.py`.
+2. Add the environment variables above in **Project → Settings → Environment Variables**: `SECRET_KEY`, the `DB_*` values, and `DB_SSL=True`. Leave `DEBUG` unset. Vercel's own hostnames are trusted automatically; add any custom domain to `ALLOWED_HOSTS`.
+3. Deploy. Static files are served by WhiteNoise straight from the source folders, so there is no `collectstatic` step.
+4. Vercel doesn't run migrations. Run them from your machine against the production database whenever models change:
+
+   ```bash
+   python manage.py migrate
+   python manage.py createsuperuser
+   ```
+
+   (with your `.env` pointing at the production database).
+
+The database must be reachable from the internet (Vercel functions have no fixed IP), so allow all IPs or use a cloud MySQL provider.
+
 ## Deploying to Render
 
 - **Build command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
 - **Start command:** `gunicorn smartcar.wsgi:application`
-- Set the environment variables above in the Render dashboard (`DEBUG=False`).
+- Set the environment variables above in the Render dashboard, including `DB_SSL=True` for a hosted database.
 - Turn on **Auto-Deploy** so each push to `main` redeploys. Otherwise use **Manual Deploy → Deploy latest commit**.
 
 Any file used with `{% static %}` must exist in `smartcar/static/`. A missing file makes the page return a 500 when `DEBUG` is off.

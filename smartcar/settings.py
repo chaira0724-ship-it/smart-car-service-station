@@ -14,6 +14,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+import certifi
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -107,12 +108,17 @@ DATABASES = {
         "PASSWORD": os.getenv("DB_PASSWORD", ""),
         "HOST": os.getenv("DB_HOST", "localhost"),
         "PORT": os.getenv("DB_PORT", "3306"),
-         "OPTIONS": {
-             "charset": "utf8mb4",
-             "ssl": {},
+        "OPTIONS": {
+            "charset": "utf8mb4",
         },
     }
 }
+
+# Hosted MySQL (Aiven, TiDB, etc.) usually requires TLS.
+if os.getenv("DB_SSL", "False").lower() == "true":
+    DATABASES["default"]["OPTIONS"]["ssl"] = {
+        "ca": os.getenv("DB_SSL_CA") or certifi.where(),
+    }
 
 
 # Password validation
@@ -190,6 +196,20 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+
+# Vercel: trust its deployment hostnames, and serve static files
+# straight from the source folders (Vercel runs no collectstatic step).
+if os.getenv("VERCEL"):
+    for name in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        if os.getenv(name):
+            ALLOWED_HOSTS.append(os.getenv(name))
+            CSRF_TRUSTED_ORIGINS.append(f"https://{os.getenv(name)}")
+
+    STORAGES["staticfiles"] = {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    }
+    WHITENOISE_USE_FINDERS = True
 
 
 # Default primary key field type

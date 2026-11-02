@@ -1,0 +1,8 @@
+{
+  "builds": [
+    { "src": "smartcar/wsgi.py", "use": "@vercel/python" }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "smartcar/wsgi.py" }
+  ]
+}

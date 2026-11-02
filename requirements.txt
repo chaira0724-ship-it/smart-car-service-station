@@ -1,8 +1,9 @@
 asgiref==3.12.1
+certifi==2026.10.23
 colorama==0.4.6
 Django==6.1.1
 gunicorn==26.2.0
-mysqlclient==2.3.0
+PyMySQL==1.2.3
 pillow==12.3.0
 python-dotenv==1.2.4
 qrcode==8.2
