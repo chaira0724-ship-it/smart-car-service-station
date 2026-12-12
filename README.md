@@ -1,105 +1,209 @@
-<div align="center">
+<!-- ============================  HEADER  ============================ -->
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&height=230&color=0:0f172a,50:1e3a8a,100:06b6d4&text=Smart%20Car%20Service%20Station&fontColor=ffffff&fontSize=46&fontAlignY=38&desc=Full-stack%20service%20station%20management%20%E2%80%A2%20Django&descAlignY=60&descSize=18&animation=fadeIn" alt="Smart Car Service Station" width="100%" />
+</p>
 
-# 🚗 Smart Car Service Station Management System
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=900&color=06B6D4&center=true&vCenter=true&width=720&lines=Customers+book+services+online;Admins+assign+mechanics+in+one+click;Mechanics+update+job+status+live;Bills+auto-calculated+%2B+UPI+QR+payments" alt="Typing animation" />
+</p>
 
-<a href="https://github.com/chaira0724-ship-it/smart-car-service-station">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=2563EB&center=true&vCenter=true&width=640&lines=Book+car+services+online;Assign+mechanics+and+track+status;Bills+with+UPI+QR+payment;Python+%C2%B7+Django+%C2%B7+MySQL" alt="Typing animation" />
-</a>
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Django-6.1-092E20?style=for-the-badge&logo=django&logoColor=white" />
+  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vercel-Ready-000000?style=for-the-badge&logo=vercel&logoColor=white" />
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-6.1-092E20?logo=django&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
+<p align="center">
+  <img src="https://img.shields.io/github/last-commit/chaira0724-ship-it/smart-car-service-station?style=flat-square&color=06b6d4" />
+  <img src="https://img.shields.io/github/repo-size/chaira0724-ship-it/smart-car-service-station?style=flat-square&color=1e3a8a" />
+  <img src="https://img.shields.io/github/languages/top/chaira0724-ship-it/smart-car-service-station?style=flat-square&color=0f172a" />
+  <img src="https://img.shields.io/badge/tests-10%20passing-22c55e?style=flat-square" />
+  <img src="https://img.shields.io/badge/BCA-V%20Semester-f59e0b?style=flat-square" />
+</p>
 
-![Last commit](https://img.shields.io/github/last-commit/chaira0724-ship-it/smart-car-service-station)
-![Repo size](https://img.shields.io/github/repo-size/chaira0724-ship-it/smart-car-service-station)
-![Stars](https://img.shields.io/github/stars/chaira0724-ship-it/smart-car-service-station?style=social)
+<p align="center">
+  <a href="#-overview"><b>Overview</b></a> ·
+  <a href="#-screenshots"><b>Screenshots</b></a> ·
+  <a href="#-features"><b>Features</b></a> ·
+  <a href="#%EF%B8%8F-how-it-works"><b>How it works</b></a> ·
+  <a href="#%EF%B8%8F-database-design"><b>Database</b></a> ·
+  <a href="#-getting-started"><b>Getting started</b></a> ·
+  <a href="#%EF%B8%8F-deployment"><b>Deployment</b></a> ·
+  <a href="#-team"><b>Team</b></a>
+</p>
 
-**KLE SNC · BCA V Semester Project**
+<br/>
 
-[Features](#-features) · [Workflow](#-workflow) · [Architecture](#-architecture) · [Database](#-database-design) · [Setup](#-local-setup) · [Deploy](#-deploying-to-vercel)
+## 🧭 Overview
 
-</div>
+> **Smart Car Service Station Management System** replaces paper registers with one web platform for the whole servicing cycle: from a customer booking a slot, to a mechanic finishing the job, to the bill being paid.
 
----
+<table>
+<tr>
+<td align="center" width="25%"><h3>3</h3><sub>user roles</sub></td>
+<td align="center" width="25%"><h3>8</h3><sub>modules</sub></td>
+<td align="center" width="25%"><h3>6</h3><sub>service types</sub></td>
+<td align="center" width="25%"><h3>25</h3><sub>documented test cases</sub></td>
+</tr>
+</table>
 
-## 📖 About
+**The problem.** Manual service stations lose time on paperwork, double-book slots, lose track of which mechanic is on which car, and make billing mistakes.
 
-A web app that replaces paper registers at a car service station. Customers book services online, the administrator assigns mechanics and manages billing, and mechanics update the job status as they work.
+**The solution.** A centralized Django app with separate portals for **Administrators**, **Customers** and **Mechanics**, a live admin dashboard, and server-verified billing.
 
-Three user roles: **Administrator**, **Customer** and **Mechanic**, each with their own login and dashboard.
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home page" width="92%" />
+  <br/><sub><b>Home page</b> · landing hero with quick actions</sub>
+</p>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/customer-login.png" alt="Login" /><br/><sub><b>Login</b> · customers and admin</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/register.png" alt="Register" /><br/><sub><b>Registration</b> · new customer sign-up</sub></td>
+</tr>
+</table>
 
 ## ✨ Features
 
 <table>
 <tr>
-<td width="33%" valign="top">
+<th width="33%">👤 Customer</th>
+<th width="33%">🔧 Mechanic</th>
+<th width="33%">🛠️ Administrator</th>
+</tr>
+<tr>
+<td valign="top">
 
-### 👤 Customer
-- Register and log in
-- Add vehicles
-- Book services (General Service, Oil Change, Engine Repair, Brake Service, AC Repair, Wheel Alignment)
-- Track booking status
-- Cancel or reschedule pending bookings
-- Notifications on booking and bill changes
-- View bills and pay by UPI QR
-
-</td>
-<td width="33%" valign="top">
-
-### 🔧 Mechanic
-- Log in to the mechanic dashboard
-- See assigned bookings
-- Check vehicle and service details
-- Update status: Pending → In Progress → Completed
+- ✅ Register & secure login
+- 🚘 Add and manage vehicles
+- 📅 Book a service in seconds
+- 📍 Track live service status
+- 🔁 Cancel or reschedule pending bookings
+- 🔔 In-app notifications
+- 🧾 View bills & pay via **UPI QR**
 
 </td>
-<td width="33%" valign="top">
+<td valign="top">
 
-### 🛠️ Administrator
-- Dashboard: customers, vehicles, bookings, mechanics, revenue, monthly stats
-- Manage customers, vehicles, bookings, mechanics, bills
-- Assign mechanics to bookings
-- Bills: **Total = Service Charge + Parts Charge** (auto-filled in the browser, recalculated on the server)
-- Django admin at `/admin/`
+- 🔐 Dedicated mechanic portal
+- 📋 See only assigned jobs
+- 🚗 Vehicle & service details
+- 🔄 Pending → In Progress → Completed
+- 🛡️ Can't reopen billed jobs
+
+</td>
+<td valign="top">
+
+- 📊 Live dashboard with monthly stats & revenue
+- 👥 Manage customers, vehicles, mechanics
+- 🧑‍🔧 Assign mechanics to bookings
+- 💰 Billing: **Total = Service + Parts**, verified on the server
+- ⚙️ Full Django admin at `/admin/`
 
 </td>
 </tr>
 </table>
 
-## 🔄 Workflow
+<details>
+<summary><b>🔐 Role access matrix</b></summary>
+<br/>
 
-```mermaid
-flowchart TD
-    C([👤 Customer]) --> R[Register / Login]
-    R --> V[Add Vehicle]
-    V --> B[Book Service]
-    B --> A([🛠️ Admin])
-    A --> M[Assign Mechanic]
-    M --> K([🔧 Mechanic])
-    K --> S{Update Status}
-    S -->|Pending| S
-    S -->|In Progress| S
-    S -->|Completed| BL[Admin creates Bill]
-    BL --> P[Customer views bill<br/>and pays by UPI QR]
-```
+| Capability | Customer | Mechanic | Admin |
+|---|:---:|:---:|:---:|
+| Register / log in | ✅ | ✅ | ✅ |
+| Add vehicles | ✅ | | ✅ |
+| Book / cancel / reschedule | ✅ | | ✅ |
+| Update service status | | ✅ | ✅ |
+| Assign mechanics | | | ✅ |
+| Create & edit bills | | | ✅ |
+| View own bills, pay by UPI | ✅ | | |
+| Dashboard & reports | | | ✅ |
 
-## 🏗️ Architecture
+</details>
 
-Three-tier web architecture:
+## 🛠️ Tech stack
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,django,html,css,js,mysql,postgres,supabase,vercel,git,github,vscode&perline=12" alt="Tech stack" />
+</p>
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | HTML5, CSS3, JavaScript (auto bill totals, interactive forms) |
+| **Backend** | Python 3.12+, Django 6.1 (auth, ORM, admin, routing) |
+| **Database** | MySQL (PyMySQL) or PostgreSQL on Supabase (psycopg 3) |
+| **Static files** | WhiteNoise |
+| **Payments** | `qrcode` + Pillow for UPI QR codes |
+| **Hosting** | Vercel (serverless) or Render (Gunicorn) |
+
+## ⚙️ How it works
+
+### Service lifecycle
 
 ```mermaid
 flowchart LR
-    U[🌐 Browser<br/>HTML5 · CSS3 · JavaScript] -->|HTTP request| D[⚙️ Django<br/>Python views · auth · business logic]
-    D -->|ORM queries| DB[(🗄️ MySQL)]
-    DB -->|rows| D
-    D -->|rendered HTML| U
+    A([👤 Customer]):::c --> B[Register / Login]
+    B --> C[Add Vehicle]
+    C --> D[Book Service]
+    D --> E([🛠️ Admin]):::a
+    E --> F[Assign Mechanic]
+    F --> G([🔧 Mechanic]):::m
+    G --> H{Status}
+    H -->|In Progress| H
+    H -->|Completed| I[🧾 Admin creates bill]
+    I --> J[💳 Customer pays via UPI QR]
+
+    classDef c fill:#06b6d4,stroke:#0e7490,color:#fff
+    classDef a fill:#1e3a8a,stroke:#1e40af,color:#fff
+    classDef m fill:#f59e0b,stroke:#b45309,color:#fff
 ```
 
-## 🗄️ Database Design
+### Booking sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant S as Django app
+    participant D as Database
+    actor A as Admin
+    actor M as Mechanic
+
+    C->>S: Book service (car, type, date)
+    S->>D: Save booking (Pending)
+    A->>S: Assign mechanic
+    S->>D: Update booking
+    S-->>C: 🔔 Notification
+    M->>S: Mark In Progress / Completed
+    S->>D: Update status
+    S-->>C: 🔔 Status changed
+    A->>S: Create bill (service + parts)
+    S->>D: Total calculated on server
+    C->>S: View bill → UPI QR
+```
+
+### Three-tier architecture
+
+```mermaid
+flowchart TB
+    subgraph P[🖥️ Presentation layer]
+      UI[HTML5 · CSS3 · JavaScript]
+    end
+    subgraph L[⚙️ Application layer]
+      DJ[Django views · auth · business rules]
+    end
+    subgraph DB[🗄️ Database layer]
+      SQL[(MySQL / PostgreSQL)]
+    end
+    UI <-->|HTTP| DJ
+    DJ <-->|ORM| SQL
+```
+
+## 🗄️ Database design
 
 ```mermaid
 erDiagram
@@ -156,138 +260,148 @@ erDiagram
     }
 ```
 
-## 🔐 Accounts and logins
-
-| Role | How the account is created | Login page |
-|------|----------------------------|------------|
-| 🛠️ Admin | Built-in permanent admin account, re-created on every `migrate` (set `ADMIN_EMAIL` / `ADMIN_PASSWORD` to change it). More via `python manage.py createsuperuser` | `/customer-login/` or `/admin/login/` (goes to `/dashboard/`) |
-| 👤 Customer | Self sign-up at `/register/` | `/customer-login/` |
-| 🔧 Mechanic | Admin creates a Django user in `/admin/`, then links it to a Mechanic record (the Mechanic's **User** field) | `/mechanic-login/` |
-
-Logins stay active for one year unless the user logs out.
-
 ## 📁 Project structure
 
-```
-manage.py
-smartcar/            # project settings, URLs, templates, static files
-  settings.py
-  urls.py
-  wsgi.py            # also runs migrations on Vercel cold start
-  templates/         # all HTML templates (admin/ overrides the Django admin theme)
-  static/css/
-service/             # main app: models, views, admin, migrations, tests
-requirements.txt
-vercel.json
+```text
+smart-car-service-station/
+├── manage.py
+├── requirements.txt
+├── vercel.json               # Vercel routing → smartcar/wsgi.py
+├── smartcar/                 # project config
+│   ├── settings.py           # MySQL / PostgreSQL / SQLite selection
+│   ├── urls.py
+│   ├── wsgi.py               # runs migrations on Vercel cold start
+│   ├── templates/            # all pages (+ admin theme override)
+│   └── static/css/
+├── service/                  # main app
+│   ├── models.py             # Customer, Car, ServiceBooking, Mechanic, Bill, Notification
+│   ├── views.py              # customer, mechanic and admin views
+│   ├── admin.py
+│   ├── apps.py               # seeds the permanent admin account
+│   ├── migrations/
+│   └── tests.py
+└── docs/screenshots/
 ```
 
-## 💻 Local setup
+## 🚀 Getting started
 
 <details open>
-<summary><b>Step by step</b></summary>
+<summary><b>Run it locally in 5 steps</b></summary>
+<br/>
 
-1. Create and activate a virtual environment:
+```bash
+# 1. Clone
+git clone https://github.com/chaira0724-ship-it/smart-car-service-station.git
+cd smart-car-service-station
 
-   ```bash
-   python -m venv venv
-   venv\Scripts\activate        # Windows
-   source venv/bin/activate     # macOS/Linux
-   ```
+# 2. Virtual environment
+python -m venv venv
+venv\Scripts\activate          # Windows
+source venv/bin/activate       # macOS / Linux
 
-2. Install dependencies:
+# 3. Dependencies
+pip install -r requirements.txt
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+# 4. Config: copy .env.example to .env (keep DEBUG=True locally)
+#    No DB_* values?  → it runs on a local SQLite file automatically.
 
-3. Create a MySQL database (or skip this and the `DB_*` variables to use SQLite):
+# 5. Database + server
+python manage.py migrate
+python manage.py runserver
+```
 
-   ```sql
-   CREATE DATABASE smart_car_service CHARACTER SET utf8mb4;
-   ```
-
-4. Copy `.env.example` to `.env` and fill in your values. Keep `DEBUG=True` for local development.
-
-5. Run migrations (this also creates the built-in admin account):
-
-   ```bash
-   python manage.py migrate
-   ```
-
-6. Start the server and open http://127.0.0.1:8000:
-
-   ```bash
-   python manage.py runserver
-   ```
+Open **http://127.0.0.1:8000** 🎉
 
 </details>
 
-## ⚙️ Environment variables
+### 🔑 Accounts
+
+| Role | How the account is created | Login page |
+|---|---|---|
+| 🛠️ Admin | Built-in permanent account, re-created on every `migrate` (change it with `ADMIN_EMAIL` / `ADMIN_PASSWORD`). Add more with `python manage.py createsuperuser` | `/customer-login/` or `/admin/login/` |
+| 👤 Customer | Self sign-up at `/register/` | `/customer-login/` |
+| 🔧 Mechanic | Admin creates a user in `/admin/` and links it to a Mechanic record | `/mechanic-login/` |
+
+Sessions last one year unless the user logs out.
 
 <details>
-<summary><b>Show all variables</b></summary>
+<summary><b>⚙️ Environment variables</b></summary>
+<br/>
 
 | Variable | Required | Description |
-|----------|----------|-------------|
-| `SECRET_KEY` | Yes in production | Django secret key. The app refuses to start without it when `DEBUG` is off. |
+|---|---|---|
+| `SECRET_KEY` | In production | Django secret key. The app refuses to start without it when `DEBUG` is off. |
 | `DEBUG` | No | `True` for local development. Defaults to `False`. |
-| `ALLOWED_HOSTS` | No | Comma-separated hostnames. Defaults to `127.0.0.1,localhost`. Vercel and Render hostnames are added automatically. |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | For MySQL | MySQL connection details. If neither `DB_NAME` nor `DB_HOST` is set, a local SQLite file is used. |
-| `DB_ENGINE` | No | Set to `postgres` to use PostgreSQL (e.g. Supabase) instead of MySQL. The live site runs on Supabase. |
-| `DB_SSL` | For hosted MySQL | `True` to connect over TLS (needed by most cloud MySQL providers). |
-| `DB_SSL_CA` | No | Path to the provider's CA certificate, if it isn't signed by a public CA (e.g. Aiven's `ca.pem`). |
+| `ALLOWED_HOSTS` | No | Comma-separated hostnames. Vercel and Render hosts are added automatically. |
+| `DB_ENGINE` | No | `postgres` for PostgreSQL (Supabase). Leave unset for MySQL. |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | For a real DB | Connection details. If neither `DB_NAME` nor `DB_HOST` is set, SQLite is used. |
+| `DB_SSL`, `DB_SSL_CA` | Hosted MySQL | TLS for cloud MySQL (Aiven, TiDB). |
 | `UPI_ID` | No | UPI ID that payment QR codes pay to. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | No | Permanent admin login. Set these to override the built-in account. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | No | Override the built-in admin account. |
 
 </details>
 
-## 🧪 Running tests
+### 🧪 Tests
 
 ```bash
 python manage.py test service
 ```
 
-With MySQL configured, tests need a MySQL user that can create a test database. Without it they run on SQLite.
+Covers static files, public pages, registration rules, server-side bill totals, status rules, the permanent admin login, email validation and duplicate car numbers.
 
-## 🚀 Deploying to Vercel
+## ☁️ Deployment
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/chaira0724-ship-it/smart-car-service-station&env=SECRET_KEY,DB_NAME,DB_USER,DB_PASSWORD,DB_HOST,DB_PORT,DB_SSL)
+### Vercel
 
-1. Import the GitHub repo at https://vercel.com/new (or use the button). No build settings are needed; `vercel.json` routes every request to `smartcar/wsgi.py`.
-2. Add environment variables in **Project → Settings → Environment Variables**: `SECRET_KEY`, the `DB_*` values, and `DB_SSL=True`. Leave `DEBUG` unset. Vercel's hostnames are trusted automatically; add any custom domain to `ALLOWED_HOSTS`.
-3. Deploy. Static files are served by WhiteNoise straight from the source folders, so there is no `collectstatic` step.
-4. Migrations run automatically when a function cold-starts, and the built-in admin account is created at the same time.
-5. Without the `DB_*` variables the site still runs, but on a temporary SQLite file that is wiped on every cold start. Set the MySQL variables for real data.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/chaira0724-ship-it/smart-car-service-station&env=SECRET_KEY,DB_ENGINE,DB_NAME,DB_USER,DB_PASSWORD,DB_HOST,DB_PORT)
 
-The database must be reachable from the internet (Vercel functions have no fixed IP), so allow all IPs or use a cloud MySQL provider (Aiven, TiDB Cloud, etc.).
+1. Import the repo on Vercel (or click the button). No build settings needed.
+2. Add the environment variables (**Settings → Environment Variables → Import .env** accepts a whole file).
+3. Deploy. Migrations and the admin account are created automatically on first start.
+
+> ⚠️ Without `DB_*` variables the site runs on a temporary SQLite file that resets on every cold start. Point it at MySQL or Supabase for real data.
 
 <details>
-<summary><b>Deploying to Render instead</b></summary>
+<summary><b>Render (alternative)</b></summary>
+<br/>
 
-- **Build command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
-- **Start command:** `gunicorn smartcar.wsgi:application`
-- Set the environment variables above in the Render dashboard, including `DB_SSL=True` for a hosted database.
-- Turn on **Auto-Deploy** so each push to `main` redeploys.
-
-Any file used with `{% static %}` must exist in `smartcar/static/`. A missing file makes the page return a 500 when `DEBUG` is off.
+- **Build:** `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
+- **Start:** `gunicorn smartcar.wsgi:application`
+- Add the same environment variables in the Render dashboard.
 
 </details>
 
+## 🔮 Roadmap
+
+- [x] Customer, mechanic and admin portals
+- [x] Mechanic assignment & live status tracking
+- [x] Billing with server-verified totals
+- [x] UPI QR payments & in-app notifications
+- [ ] Online payment gateway (cards, net banking)
+- [ ] SMS & email notifications
+- [ ] AI chatbot for customer queries
+- [ ] GPS pickup & delivery tracking
+- [ ] Spare parts inventory
+- [ ] Ratings, cost estimates and advanced analytics
+
 ## 👥 Team
 
-| Name |
-|------|
-| Chaitra S Sahukar |
-| Rakesh D |
+<table align="center">
+<tr>
+<td align="center" width="220">
+  <img src="https://ui-avatars.com/api/?name=Chaitra+S+Sahukar&size=110&background=1e3a8a&color=fff&rounded=true&bold=true" alt="Chaitra S Sahukar" /><br/>
+  <b>Chaitra S Sahukar</b>
+</td>
+<td align="center" width="220">
+  <img src="https://ui-avatars.com/api/?name=Rakesh+D&size=110&background=06b6d4&color=fff&rounded=true&bold=true" alt="Rakesh D" /><br/>
+  <b>Rakesh D</b>
+</td>
+</tr>
+</table>
 
-## 🔮 Future enhancements
+<p align="center"><sub>BCA V Semester Project · KLE SNC</sub></p>
 
-Online payment gateway · SMS and email notifications · AI chatbot · GPS vehicle tracking · Spare parts inventory · Customer ratings · Service cost estimates · Advanced reports
-
----
-
-<div align="center">
-
-Made with ❤️ for the BCA V Semester project · KLE SNC
-
-</div>
+<!-- ============================  FOOTER  ============================ -->
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&height=120&section=footer&color=0:06b6d4,50:1e3a8a,100:0f172a" width="100%" />
+</p>
