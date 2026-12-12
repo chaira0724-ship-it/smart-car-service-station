@@ -95,3 +95,50 @@ class BillingAndStatusTests(TestCase):
         )
         self.booking.refresh_from_db()
         self.assertEqual(self.booking.status, "Completed")
+
+
+@PLAIN_STATIC
+class PermanentAdminTests(TestCase):
+    # The post_migrate hook runs when the test database is created.
+
+    def test_admin_account_exists_and_logs_in_from_login_page(self):
+        user = User.objects.get(username="chaitrasahukar176@gmail.com")
+        self.assertTrue(user.is_staff and user.is_superuser and user.is_active)
+        response = self.client.post(reverse("customer_login"), {
+            "username": "chaitrasahukar176@gmail.com", "password": "12345678",
+        })
+        self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
+
+    def test_admin_password_is_restored_on_migrate(self):
+        from service.apps import ensure_permanent_admin
+        user = User.objects.get(username="chaitrasahukar176@gmail.com")
+        user.set_password("something-else")
+        user.is_active = False
+        user.save()
+        ensure_permanent_admin()
+        user.refresh_from_db()
+        self.assertTrue(user.is_active and user.check_password("12345678"))
+
+
+@PLAIN_STATIC
+class ReportValidationTests(TestCase):
+
+    def test_register_rejects_invalid_email(self):
+        self.client.post(reverse("customer_register"), {
+            "name": "Asha", "phone": "9000000001", "email": "not-an-email",
+            "address": "Pune", "username": "asha",
+            "password": "Strong-pass-123", "confirm_password": "Strong-pass-123",
+        })
+        self.assertFalse(User.objects.filter(username="asha").exists())
+
+    def test_admin_duplicate_car_number_is_rejected(self):
+        customer = Customer.objects.create(
+            name="Ravi", phone="9000000002", email="ravi@example.com", address="Pune",
+        )
+        Car.objects.create(customer=customer, car_number="MH12AB1234", brand="A", model="B", year=2020)
+        self.client.force_login(User.objects.get(username="chaitrasahukar176@gmail.com"))
+        response = self.client.post(reverse("add_car"), {
+            "customer": customer.id, "car_number": "mh12ab1234", "brand": "A", "model": "B", "year": 2021,
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Car.objects.count(), 1)

@@ -99,26 +99,40 @@ TEMPLATES = [
 WSGI_APPLICATION = "smartcar.wsgi.application"
 
 
-# MySQL database
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv("DB_NAME", "smart_car_service"),
-        "USER": os.getenv("DB_USER", "root"),
-        "PASSWORD": os.getenv("DB_PASSWORD", ""),
-        "HOST": os.getenv("DB_HOST", "localhost"),
-        "PORT": os.getenv("DB_PORT", "3306"),
-        "OPTIONS": {
-            "charset": "utf8mb4",
-        },
+# MySQL database (used whenever DB_NAME or DB_HOST is set)
+if os.getenv("DB_NAME") or os.getenv("DB_HOST"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": os.getenv("DB_NAME", "smart_car_service"),
+            "USER": os.getenv("DB_USER", "root"),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": os.getenv("DB_HOST", "localhost"),
+            "PORT": os.getenv("DB_PORT", "3306"),
+            "OPTIONS": {
+                "charset": "utf8mb4",
+            },
+        }
     }
-}
 
-# Hosted MySQL (Aiven, TiDB, etc.) usually requires TLS.
-if os.getenv("DB_SSL", "False").lower() == "true":
-    DATABASES["default"]["OPTIONS"]["ssl"] = {
-        "ca": os.getenv("DB_SSL_CA") or certifi.where(),
+    # Hosted MySQL (Aiven, TiDB, etc.) usually requires TLS.
+    if os.getenv("DB_SSL", "False").lower() == "true":
+        DATABASES["default"]["OPTIONS"]["ssl"] = {
+            "ca": os.getenv("DB_SSL_CA") or certifi.where(),
+        }
+else:
+    # shortcut: SQLite fallback when no MySQL is configured. On Vercel it lives in /tmp
+    # and is wiped on every cold start, so set the DB_* variables for real data.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": "/tmp/db.sqlite3" if os.getenv("VERCEL") else BASE_DIR / "db.sqlite3",
+        }
     }
+
+
+# Stay logged in for a year unless the user logs out.
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 365
 
 
 # Password validation
@@ -201,6 +215,8 @@ if not DEBUG:
 # Vercel: trust its deployment hostnames, and serve static files
 # straight from the source folders (Vercel runs no collectstatic step).
 if os.getenv("VERCEL"):
+    ALLOWED_HOSTS.append(".vercel.app")
+    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
     for name in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
         if os.getenv(name):
             ALLOWED_HOSTS.append(os.getenv(name))

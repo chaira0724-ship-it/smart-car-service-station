@@ -24,6 +24,8 @@ from django.contrib.auth.password_validation import validate_password
 
 from django.core.exceptions import ValidationError
 
+from django.core.validators import validate_email
+
 from django.db import IntegrityError, transaction
 
 from django.db.models import Q, Sum
@@ -238,11 +240,27 @@ def add_car(request):
 
         )
 
+        car_number = request.POST.get("car_number", "").strip()
+
+        if Car.objects.filter(car_number__iexact=car_number).exists():
+
+            return render(
+
+                request,
+
+                "add_car.html",
+
+                {"customers": Customer.objects.all()},
+
+                status=400,
+
+            )
+
         Car.objects.create(
 
             customer=customer,
 
-            car_number=request.POST.get("car_number"),
+            car_number=car_number,
 
             brand=request.POST.get("brand"),
 
@@ -280,9 +298,25 @@ def edit_car(request, car_id):
 
         )
 
+        car_number = request.POST.get("car_number", "").strip()
+
+        if Car.objects.filter(car_number__iexact=car_number).exclude(id=car.id).exists():
+
+            return render(
+
+                request,
+
+                "edit_car.html",
+
+                {"car": car, "customers": Customer.objects.all()},
+
+                status=400,
+
+            )
+
         car.customer = customer
 
-        car.car_number = request.POST.get("car_number")
+        car.car_number = car_number
 
         car.brand = request.POST.get("brand")
 
@@ -1203,6 +1237,16 @@ def customer_register(request):
 
             return render(request, "register.html")
 
+        try:
+
+            validate_email(email)
+
+        except ValidationError:
+
+            messages.error(request, "Enter a valid email address.")
+
+            return render(request, "register.html")
+
         if password != confirm_password:
 
             messages.error(request, "Passwords do not match.")
@@ -1363,15 +1407,9 @@ def customer_login(request):
 
             if user.is_staff:
 
-                messages.error(
+                login(request, user)
 
-                    request,
-
-                    "Please use the administrator login page.",
-
-                )
-
-                return redirect("customer_login")
+                return redirect("dashboard")
 
             if not Customer.objects.filter(user=user).exists():
 
