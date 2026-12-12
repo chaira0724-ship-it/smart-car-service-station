@@ -109,7 +109,8 @@ if os.getenv("DB_ENGINE", "").lower() in ("postgres", "postgresql"):
             "PASSWORD": os.getenv("DB_PASSWORD", ""),
             "HOST": os.getenv("DB_HOST"),
             "PORT": os.getenv("DB_PORT", "5432"),
-            "OPTIONS": {"sslmode": "require"},
+            # prepare_threshold=None: transaction poolers (Supabase port 6543) can't keep prepared statements.
+            "OPTIONS": {"sslmode": "require", "prepare_threshold": None},
             # Connection poolers (Supabase/PgBouncer) can't hold server-side cursors.
             "DISABLE_SERVER_SIDE_CURSORS": True,
             # Reuse the connection across requests on a warm server instead of reconnecting each time.
