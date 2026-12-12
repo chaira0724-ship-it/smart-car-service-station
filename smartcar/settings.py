@@ -99,8 +99,24 @@ TEMPLATES = [
 WSGI_APPLICATION = "smartcar.wsgi.application"
 
 
+# PostgreSQL (e.g. Supabase) when DB_ENGINE=postgres
+if os.getenv("DB_ENGINE", "").lower() in ("postgres", "postgresql"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("DB_NAME", "postgres"),
+            "USER": os.getenv("DB_USER"),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": os.getenv("DB_HOST"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+            "OPTIONS": {"sslmode": "require"},
+            # Connection poolers (Supabase/PgBouncer) can't hold server-side cursors.
+            "DISABLE_SERVER_SIDE_CURSORS": True,
+        }
+    }
+
 # MySQL database (used whenever DB_NAME or DB_HOST is set)
-if os.getenv("DB_NAME") or os.getenv("DB_HOST"):
+elif os.getenv("DB_NAME") or os.getenv("DB_HOST"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",

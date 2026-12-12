@@ -233,6 +233,7 @@ vercel.json
 | `DEBUG` | No | `True` for local development. Defaults to `False`. |
 | `ALLOWED_HOSTS` | No | Comma-separated hostnames. Defaults to `127.0.0.1,localhost`. Vercel and Render hostnames are added automatically. |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | For MySQL | MySQL connection details. If neither `DB_NAME` nor `DB_HOST` is set, a local SQLite file is used. |
+| `DB_ENGINE` | No | Set to `postgres` to use PostgreSQL (e.g. Supabase) instead of MySQL. The live site runs on Supabase. |
 | `DB_SSL` | For hosted MySQL | `True` to connect over TLS (needed by most cloud MySQL providers). |
 | `DB_SSL_CA` | No | Path to the provider's CA certificate, if it isn't signed by a public CA (e.g. Aiven's `ca.pem`). |
 | `UPI_ID` | No | UPI ID that payment QR codes pay to. |
