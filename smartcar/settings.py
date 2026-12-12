@@ -112,6 +112,9 @@ if os.getenv("DB_ENGINE", "").lower() in ("postgres", "postgresql"):
             "OPTIONS": {"sslmode": "require"},
             # Connection poolers (Supabase/PgBouncer) can't hold server-side cursors.
             "DISABLE_SERVER_SIDE_CURSORS": True,
+            # Reuse the connection across requests on a warm server instead of reconnecting each time.
+            "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
         }
     }
 

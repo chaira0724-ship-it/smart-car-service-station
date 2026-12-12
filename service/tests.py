@@ -142,3 +142,29 @@ class ReportValidationTests(TestCase):
         })
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Car.objects.count(), 1)
+
+
+class NewAccountLoginTests(TestCase):
+    def register(self, username, email, phone):
+        return self.client.post(reverse("customer_register"), {
+            "name": "New Person", "phone": phone, "email": email, "address": "Belagavi",
+            "username": username, "password": "Sturdy-Pass-482", "confirm_password": "Sturdy-Pass-482",
+        })
+
+    def test_new_account_logs_in_with_its_username_and_password(self):
+        self.register("NewUser", "new@example.com", "9000000001")
+        self.assertTrue(User.objects.filter(username="NewUser").exists())
+        response = self.client.post(reverse("customer_login"), {"username": "newuser", "password": "Sturdy-Pass-482"})
+        self.assertRedirects(response, reverse("customer_dashboard"))
+
+    def test_taken_username_is_rejected_not_renamed(self):
+        self.register("NewUser", "new@example.com", "9000000001")
+        response = self.register("newuser", "other@example.com", "9000000002")
+        self.assertContains(response, "already taken")
+        self.assertEqual(User.objects.filter(username__iexact="newuser").count(), 1)
+
+    def test_wrong_password_fails(self):
+        self.register("NewUser", "new@example.com", "9000000001")
+        response = self.client.post(reverse("customer_login"), {"username": "NewUser", "password": "wrong-pass-123"})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)

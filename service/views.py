@@ -1295,21 +1295,15 @@ def customer_register(request):
 
             return render(request, "register.html")
 
-        # Automatically make the username unique.
+        # Keep the exact username the customer typed, so it is the one they log in with.
+        username = requested_username
+        if len(username) > 150:
+            messages.error(request, "Username must be 150 characters or fewer.")
+            return render(request, "register.html")
 
-        base_username = requested_username[:140]
-
-        username = base_username
-
-        number = 2
-
-        while User.objects.filter(username__iexact=username).exists():
-
-            suffix = f"_{number}"
-
-            username = base_username[:150 - len(suffix)] + suffix
-
-            number += 1
+        if User.objects.filter(username__iexact=username).exists():
+            messages.error(request, "This username is already taken. Please choose another.")
+            return render(request, "register.html")
 
         try:
 
@@ -1371,6 +1365,13 @@ def customer_register(request):
 
 # =========================================================
 
+
+
+def _canonical_username(username):
+    """Usernames are matched case-insensitively at login."""
+    user = User.objects.filter(username__iexact=username).only("username").first()
+    return user.username if user else username
+
 def customer_login(request):
 
     if request.user.is_authenticated:
@@ -1389,7 +1390,7 @@ def customer_login(request):
 
     if request.method == "POST":
 
-        username = request.POST.get("username", "").strip()
+        username = _canonical_username(request.POST.get("username", "").strip())
 
         password = request.POST.get("password", "")
 
@@ -1410,6 +1411,12 @@ def customer_login(request):
                 login(request, user)
 
                 return redirect("dashboard")
+
+            if hasattr(user, "mechanic_profile") and not Customer.objects.filter(user=user).exists():
+
+                login(request, user)
+
+                return redirect("mechanic_dashboard")
 
             if not Customer.objects.filter(user=user).exists():
 
@@ -2059,7 +2066,7 @@ def mechanic_login(request):
 
     if request.method == "POST":
 
-        username = request.POST.get("username", "").strip()
+        username = _canonical_username(request.POST.get("username", "").strip())
 
         password = request.POST.get("password", "")
 
