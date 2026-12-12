@@ -272,6 +272,13 @@ Any file used with `{% static %}` must exist in `smartcar/static/`. A missing fi
 
 </details>
 
+## 👥 Team
+
+| Name |
+|------|
+| Chaitra S Sahukar |
+| Rakesh D |
+
 ## 🔮 Future enhancements
 
 Online payment gateway · SMS and email notifications · AI chatbot · GPS vehicle tracking · Spare parts inventory · Customer ratings · Service cost estimates · Advanced reports
