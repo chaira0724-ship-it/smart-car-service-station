@@ -277,6 +277,10 @@
 
         <div class="form-card">
 
+            {% for message in messages %}
+                <p role="alert" style="padding:10px;border-radius:6px;background:#fee2e2;color:#b91c1c">{{ message }}</p>
+            {% endfor %}
+
             <form method="POST">
 
                 {% csrf_token %}
@@ -294,6 +298,8 @@
                         type="text"
                         id="name"
                         name="name"
+                        maxlength="100"
+                        value="{{ mechanic.name }}"
                         placeholder="Enter mechanic name"
                         required
                     >
@@ -307,5 +313,84 @@
 
                     <label for="phone">
                         Phone Number
-                    </
-                   
+                    </label>
+
+                    <input
+                        type="text"
+                        id="phone"
+                        name="phone"
+                        maxlength="15"
+                        value="{{ mechanic.phone }}"
+                        placeholder="Enter phone number"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- SPECIALIZATION -->
+
+                <div class="form-group">
+
+                    <label for="specialization">
+                        Specialization
+                    </label>
+
+                    <input
+                        type="text"
+                        id="specialization"
+                        name="specialization"
+                        maxlength="100"
+                        value="{{ mechanic.specialization }}"
+                        placeholder="Example: Engine Repair"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="button-area">
+
+                    <a
+                        href="/mechanics/"
+                        class="cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="save-btn"
+                    >
+                        Save Mechanic
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <p>
+            © 2026 Smart Car Service Station Management System
+        </p>
+
+        <p>
+            Developed as a BCA Academic Project
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>

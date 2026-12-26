@@ -277,6 +277,10 @@
 
         <div class="form-card">
 
+            {% for message in messages %}
+                <p role="alert" style="padding:10px;border-radius:6px;background:#fee2e2;color:#b91c1c">{{ message }}</p>
+            {% endfor %}
+
             <form method="POST">
 
                 {% csrf_token %}
@@ -294,6 +298,7 @@
                         type="text"
                         id="name"
                         name="name"
+                        maxlength="100"
                         value="{{ mechanic.name }}"
                         placeholder="Enter mechanic name"
                         required
@@ -314,6 +319,7 @@
                         type="text"
                         id="phone"
                         name="phone"
+                        maxlength="15"
                         value="{{ mechanic.phone }}"
                         placeholder="Enter phone number"
                         required
@@ -334,6 +340,7 @@
                         type="text"
                         id="specialization"
                         name="specialization"
+                        maxlength="100"
                         value="{{ mechanic.specialization }}"
                         placeholder="Example: Engine Repair"
                         required

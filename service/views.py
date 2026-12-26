@@ -607,53 +607,33 @@ def mechanics(request):
 
     )
 
-@admin_required
+def _mechanic_form(request, mechanic, template):
+    if request.method == "POST":
+        for field in ["name", "phone", "specialization"]:
+            setattr(mechanic, field, request.POST.get(field, "").strip())
+        try:
+            mechanic.full_clean()
+        except ValidationError as error:
+            for field, errors in error.message_dict.items():
+                messages.error(request, f"{field.title()}: {' '.join(errors)}")
+        else:
+            mechanic.save()
+            return redirect("mechanics")
 
+    return render(request, template, {"mechanic": mechanic})
+
+
+@admin_required
 def add_mechanic(request):
+    return _mechanic_form(request, Mechanic(), "add_mechanic.html")
 
-    if request.method == "POST":
-
-        Mechanic.objects.create(
-
-            name=request.POST.get("name"),
-
-            phone=request.POST.get("phone"),
-
-            specialization=request.POST.get("specialization"),
-
-        )
-
-        return redirect("mechanics")
-
-    return render(request, "add_mechanic.html")
 
 @admin_required
-
 def edit_mechanic(request, mechanic_id):
-
-    mechanic = get_object_or_404(Mechanic, id=mechanic_id)
-
-    if request.method == "POST":
-
-        mechanic.name = request.POST.get("name")
-
-        mechanic.phone = request.POST.get("phone")
-
-        mechanic.specialization = request.POST.get("specialization")
-
-        mechanic.save()
-
-        return redirect("mechanics")
-
-    return render(
-
-        request,
-
-        "edit_mechanic.html",
-
-        {"mechanic": mechanic},
-
+    return _mechanic_form(
+        request, get_object_or_404(Mechanic, id=mechanic_id), "edit_mechanic.html",
     )
+
 
 # =========================================================
 

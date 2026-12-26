@@ -29,8 +29,22 @@ class StaticFilesTests(TestCase):
                 self.assertIsNotNone(finders.find(path), f"{template.name}: {path}")
 
 
+class TemplateCompleteTests(TestCase):
+
+    def test_no_page_is_cut_off(self):
+        for template in (settings.BASE_DIR / "smartcar" / "templates").glob("*.html"):
+            html = template.read_text(encoding="utf-8")
+            self.assertIn("</html>", html, template.name)
+            self.assertEqual(html.count("<form"), html.count("</form>"), template.name)
+
+
 @PLAIN_STATIC
 class PublicPageTests(TestCase):
+
+    def test_home_links_to_every_login(self):
+        response = self.client.get(reverse("home"))
+        for name in ["customer_login", "mechanic_login", "admin_login"]:
+            self.assertContains(response, f'href="{reverse(name)}"')
 
     def test_public_pages_load(self):
         for name in ["home", "customer_login", "customer_register", "mechanic_login", "admin_login"]:
@@ -284,3 +298,16 @@ class BookingDateAndQrTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
         self.client.post(url, {"email": "ravi@example.com", "password": "Strong-pass-123"})
         self.assertEqual(self.client.session["_auth_user_id"], str(self.user.id))
+
+    def test_admin_adds_a_mechanic_from_the_page(self):
+        self.client.force_login(self.staff)
+        url = reverse("add_mechanic")
+        page = self.client.get(url)
+        for text in ['name="name"', 'name="phone"', 'name="specialization"', 'type="submit"']:
+            self.assertContains(page, text)
+        good = {"name": "Sam", "phone": "9000000003", "specialization": "Engine"}
+        for bad in [{"name": " "}, {"phone": "9" * 16}, {"specialization": ""}]:
+            self.assertEqual(self.client.post(url, {**good, **bad}).status_code, 200, bad)
+        self.assertFalse(Mechanic.objects.exists())
+        self.assertRedirects(self.client.post(url, good), reverse("mechanics"))
+        self.assertEqual(Mechanic.objects.get().phone, "9000000003")

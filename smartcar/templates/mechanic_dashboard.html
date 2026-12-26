@@ -324,10 +324,6 @@
     Update Service Status:
 </label>
 
-<form method="POST"
-      action="{% url 'update_service_status' booking.id %}">
-    {% csrf_token %}
-
     <select name="status"
             id="status-{{ booking.id }}"
             required>
