@@ -78,6 +78,9 @@ admin_required = user_passes_test(
 
 )
 
+# Bills can be raised for ongoing or completed services.
+BILLABLE_STATUSES = ["In Progress", "Completed"]
+
 # =========================================================
 
 # HOME
@@ -410,13 +413,29 @@ def add_booking(request):
 
         )
 
+        try:
+            booking_date = date.fromisoformat(request.POST.get("booking_date", ""))
+        except ValueError:
+            booking_date = None
+
+        if booking_date is None or booking_date < timezone.localdate():
+            return render(
+                request,
+                "add_booking.html",
+                {
+                    "cars": Car.objects.all(),
+                    "error": "Please select today or a future date.",
+                },
+                status=400,
+            )
+
         booking = ServiceBooking.objects.create(
 
             car=car,
 
             service_type=request.POST.get("service_type"),
 
-            booking_date=request.POST.get("booking_date"),
+            booking_date=booking_date,
 
             status=request.POST.get("status") or "Pending",
 
@@ -460,7 +479,26 @@ def edit_booking(request, booking_id):
 
     booking = get_object_or_404(ServiceBooking, id=booking_id)
 
+    context = {
+        "booking": booking,
+        "cars": Car.objects.all(),
+        "mechanics": Mechanic.objects.all(),
+        "min_date": min(booking.booking_date, timezone.localdate()),
+    }
+
     if request.method == "POST":
+
+        try:
+            new_date = date.fromisoformat(request.POST.get("booking_date", ""))
+        except ValueError:
+            new_date = None
+
+        # An old booking may keep its date, but no booking may be moved into the past.
+        if new_date is None or (
+            new_date != booking.booking_date and new_date < timezone.localdate()
+        ):
+            context["error"] = "Please select today or a future date."
+            return render(request, "edit_booking.html", context, status=400)
 
         old_status = booking.status
 
@@ -478,7 +516,7 @@ def edit_booking(request, booking_id):
 
         booking.service_type = request.POST.get("service_type")
 
-        booking.booking_date = request.POST.get("booking_date")
+        booking.booking_date = new_date
 
         booking.status = request.POST.get("status") or "Pending"
 
@@ -522,23 +560,8 @@ def edit_booking(request, booking_id):
 
         return redirect("bookings")
 
-    return render(
+    return render(request, "edit_booking.html", context)
 
-        request,
-
-        "edit_booking.html",
-
-        {
-
-            "booking": booking,
-
-            "cars": Car.objects.all(),
-
-            "mechanics": Mechanic.objects.all(),
-
-        },
-
-    )
 
 # =========================================================
 
@@ -700,15 +723,13 @@ def add_bill(request):
 
         )
 
-        # Only completed services can be billed.
-
-        if booking.status != "Completed":
+        if booking.status not in BILLABLE_STATUSES:
 
             messages.error(
 
                 request,
 
-                "A bill can only be created for a completed service.",
+                "A bill can only be created for an ongoing or completed service.",
 
             )
 
@@ -810,11 +831,11 @@ def add_bill(request):
 
             return redirect("bills")
 
-    # Show completed bookings without an existing bill.
+    # Show billable bookings without an existing bill.
 
-    completed_bookings = ServiceBooking.objects.filter(
+    billable_bookings = ServiceBooking.objects.filter(
 
-        status="Completed"
+        status__in=BILLABLE_STATUSES
 
     ).exclude(
 
@@ -828,7 +849,7 @@ def add_bill(request):
 
         "add_bill.html",
 
-        {"bookings": completed_bookings},
+        {"bookings": billable_bookings},
 
     )
 
@@ -848,13 +869,13 @@ def edit_bill(request, bill_id):
 
         )
 
-        if booking.status != "Completed":
+        if booking.id != bill.booking_id and booking.status not in BILLABLE_STATUSES:
 
             messages.error(
 
                 request,
 
-                "A bill can only be created for a completed service.",
+                "A bill can only be created for an ongoing or completed service.",
 
             )
 
@@ -1134,19 +1155,14 @@ def dashboard(request):
 def payment_qr(request, bill_id):
     bill = get_object_or_404(Bill, id=bill_id)
 
-    # Allow staff/admin to access bills.
-    if not request.user.is_staff:
-        # Find the customer profile linked to the logged-in account.
-        customer = get_object_or_404(
-            Customer,
-            user=request.user
-        )
+    # The payment QR is for customers only; staff have no customer profile and get a 404.
+    customer = get_object_or_404(Customer, user=request.user)
 
-        # Allow access only if this bill belongs to that customer.
-        if bill.booking.car.customer_id != customer.id:
-            return HttpResponseForbidden(
-                "You are not allowed to access this bill's QR code."
-            )
+    # Allow access only if this bill belongs to that customer.
+    if bill.booking.car.customer_id != customer.id:
+        return HttpResponseForbidden(
+            "You are not allowed to access this bill's QR code."
+        )
 
     upi_id = os.getenv("UPI_ID", "chaitra.sahukar@ptyes")
 
@@ -1553,6 +1569,40 @@ def customer_logout(request):
     logout(request)
 
     return redirect("customer_login")
+
+# =========================================================
+# CUSTOMER EDIT PROFILE
+# =========================================================
+
+@login_required(login_url="/customer-login/")
+def customer_edit_profile(request):
+    customer = get_object_or_404(Customer, user=request.user)
+
+    if request.method == "POST":
+        for field in ["name", "phone", "email", "address"]:
+            setattr(customer, field, request.POST.get(field, "").strip())
+        customer.email = customer.email.lower()
+
+        others = Customer.objects.exclude(id=customer.id)
+        try:
+            customer.full_clean()
+            if others.filter(phone=customer.phone).exists():
+                raise ValidationError("This phone number is already registered.")
+            if others.filter(email__iexact=customer.email).exists():
+                raise ValidationError("This email address is already registered.")
+        except ValidationError as error:
+            for message in error.messages:
+                messages.error(request, message)
+        else:
+            with transaction.atomic():
+                customer.save()
+                request.user.email = customer.email
+                request.user.save(update_fields=["email"])
+            messages.success(request, "Your profile was updated successfully!")
+            return redirect("customer_dashboard")
+
+    return render(request, "customer_edit_profile.html", {"customer": customer})
+
 
 # =========================================================
 
@@ -2238,14 +2288,10 @@ def mechanic_update_booking_status(request, booking_id):
 
     )
 
-    # Cancelled or billed bookings are closed.
-
-    if (
-
-        booking.status == "Cancelled"
-
-        or Bill.objects.filter(booking=booking).exists()
-
+    # Cancelled bookings, and completed ones already billed, are closed.
+    if booking.status == "Cancelled" or (
+        booking.status == "Completed"
+        and Bill.objects.filter(booking=booking).exists()
     ):
 
         messages.error(

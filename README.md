@@ -91,6 +91,7 @@
 - 🔁 Cancel or reschedule pending bookings
 - 🔔 In-app notifications
 - 🧾 View bills & pay via **UPI QR**
+- 👤 Edit their own profile details
 
 </td>
 <td valign="top">

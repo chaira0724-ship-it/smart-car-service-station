@@ -341,7 +341,7 @@
         <h1>💰 Add New Bill</h1>
 
         <p>
-            Create a bill for a completed service booking
+            Create a bill for an ongoing or completed service booking
         </p>
 
     </div>
@@ -554,17 +554,6 @@
     });
     </script>
 
-
-<script>
-// Total Amount = Service Charge + Parts Charge (server recalculates on save).
-function calculateTotal() {
-    var service = parseFloat(document.getElementById("service_charge").value) || 0;
-    var parts = parseFloat(document.getElementById("parts_charge").value) || 0;
-    document.getElementById("total_amount").value = (service + parts).toFixed(2);
-}
-document.getElementById("service_charge").addEventListener("input", calculateTotal);
-document.getElementById("parts_charge").addEventListener("input", calculateTotal);
-</script>
 
 </body>
 </html>

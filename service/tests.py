@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from django.contrib.staticfiles import finders
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Bill, Car, Customer, Mechanic, ServiceBooking
 
@@ -168,3 +169,95 @@ class NewAccountLoginTests(TestCase):
         response = self.client.post(reverse("customer_login"), {"username": "NewUser", "password": "wrong-pass-123"})
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+@PLAIN_STATIC
+class BookingDateAndQrTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user("cust", password="Strong-pass-123")
+        self.staff = User.objects.create_user("boss", password="Strong-pass-123", is_staff=True)
+        customer = Customer.objects.create(
+            user=self.user, name="Ravi", phone="9000000002", email="ravi@example.com", address="Pune",
+        )
+        self.car = Car.objects.create(
+            customer=customer, car_number="MH12AB1234", brand="Maruti", model="Swift", year=2020,
+        )
+
+    def test_past_dates_blocked_for_customer_and_admin(self):
+        today = timezone.localdate()
+        for user, url in [(self.user, "customer_book_service"), (self.staff, "add_booking")]:
+            self.client.force_login(user)
+            self.assertContains(self.client.get(reverse(url)), f'min="{today.isoformat()}"')
+            for day, added in [(today - timedelta(days=1), 0), (today, 1), (today + timedelta(days=1), 1)]:
+                before = ServiceBooking.objects.count()
+                self.client.post(reverse(url), {
+                    "car": self.car.id, "service_type": "Oil Change", "booking_date": day.isoformat(),
+                })
+                self.assertEqual(ServiceBooking.objects.count() - before, added, (url, day))
+
+    def test_payment_qr_is_customer_only(self):
+        booking = ServiceBooking.objects.create(
+            car=self.car, service_type="Oil Change", booking_date=timezone.localdate(), status="Completed",
+        )
+        bill = Bill.objects.create(booking=booking, service_charge=100, parts_charge=50, total_amount=150)
+        url = reverse("payment_qr", args=[bill.id])
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("bills")), url)
+
+    def test_old_booking_can_be_edited_but_not_moved_to_another_past_date(self):
+        old = timezone.localdate() - timedelta(days=5)
+        booking = ServiceBooking.objects.create(car=self.car, service_type="Oil Change", booking_date=old)
+        self.client.force_login(self.staff)
+        for day, status, code in [(old, "In Progress", 302), (old + timedelta(days=1), "Completed", 400)]:
+            response = self.client.post(reverse("edit_booking", args=[booking.id]), {
+                "car": self.car.id, "service_type": "Oil Change",
+                "booking_date": day.isoformat(), "status": status,
+            })
+            self.assertEqual(response.status_code, code)
+        booking.refresh_from_db()
+        self.assertEqual((booking.booking_date, booking.status), (old, "In Progress"))
+
+    def test_ongoing_service_can_be_billed_paid_and_finished(self):
+        mechanic_user = User.objects.create_user("mech", password="Strong-pass-123")
+        mechanic = Mechanic.objects.create(user=mechanic_user, name="Sam", phone="9", specialization="Engine")
+        booking = ServiceBooking.objects.create(
+            car=self.car, service_type="Oil Change", booking_date=timezone.localdate(), mechanic=mechanic,
+        )
+        data = {"booking": booking.id, "service_charge": "100", "parts_charge": "50", "payment_status": "Unpaid"}
+        self.client.force_login(self.staff)
+        self.client.post(reverse("add_bill"), data)
+        self.assertFalse(Bill.objects.exists())  # still Pending: not billable
+        ServiceBooking.objects.update(status="In Progress")
+        self.client.post(reverse("add_bill"), data)
+        bill = Bill.objects.get()
+        # A bill already raised can be marked Paid whatever the booking status is.
+        ServiceBooking.objects.update(status="Pending")
+        self.client.post(reverse("edit_bill", args=[bill.id]), {**data, "payment_status": "Paid"})
+        bill.refresh_from_db()
+        self.assertEqual(bill.payment_status, "Paid")
+        self.client.force_login(mechanic_user)
+        self.client.post(reverse("mechanic_update_booking_status", args=[booking.id]), {"status": "Completed"})
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, "Completed")
+
+    def test_customer_edits_own_profile(self):
+        Customer.objects.create(name="Other", phone="9000000009", email="other@example.com", address="Pune")
+        self.client.force_login(self.user)
+        url = reverse("customer_edit_profile")
+        good = {"name": "Ravi K", "phone": "9111111111", "email": "New@example.com", "address": "Mandya"}
+        for bad in [{"phone": "9000000009"}, {"email": "OTHER@example.com"}, {"email": "nope"}, {"name": ""}, {"phone": "9" * 16}]:
+            self.assertEqual(self.client.post(url, {**good, **bad}).status_code, 200, bad)
+        self.assertEqual(Customer.objects.get(user=self.user).name, "Ravi")
+        self.assertRedirects(self.client.post(url, good), reverse("customer_dashboard"))
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.customer_profile.address, self.user.email), ("Mandya", "new@example.com"))
+
+    def test_admin_login_address_leads_to_dashboard(self):
+        response = self.client.get("/admin-login/", follow=True)
+        self.assertEqual(response.request["PATH_INFO"], "/admin/login/")
+        self.client.force_login(self.staff)
+        self.assertRedirects(self.client.get("/admin-login/"), reverse("dashboard"))

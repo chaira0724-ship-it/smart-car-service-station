@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import path
+from django.views.generic import RedirectView
 from service import views
 
 from service.views import (
@@ -26,6 +27,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
 
     path('', home, name='home'),
+    # Signed-out visitors are sent on to the admin login page by the dashboard itself.
+    path("admin-login/", RedirectView.as_view(pattern_name="dashboard"), name="admin_login"),
     path("register/", views.customer_register, name="customer_register"),
     path("customer-login/", views.customer_login, name="customer_login"),
     path("customer-dashboard/", views.customer_dashboard, name="customer_dashboard"),
@@ -35,10 +38,11 @@ urlpatterns = [
     path("mechanic-login/",views.mechanic_login,name="mechanic_login"),
     path("mechanic-dashboard/",views.mechanic_dashboard, name="mechanic_dashboard"),
     path("mechanic-logout/", views.mechanic_logout, name="mechanic_logout"),
-    path("mechanic-update-status/<int:booking_id>/",views.mechanic_update_booking_status,name="mechanic_update_booking_status"),
+    path("update-status/<int:booking_id>/",views.mechanic_update_booking_status,name="mechanic_update_booking_status"),
 
 
     path("customer-logout/", views.customer_logout, name="customer_logout"),
+    path("customer-edit-profile/", views.customer_edit_profile, name="customer_edit_profile"),
     path("customer-add-vehicle/",views.customer_add_vehicle,name="customer_add_vehicle"),
     path("customer-book-service/",views.customer_book_service,name="customer_book_service"),
 

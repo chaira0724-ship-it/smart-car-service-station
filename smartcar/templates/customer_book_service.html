@@ -72,7 +72,7 @@
             </select>
 
             <label for="booking_date">Appointment Date</label>
-            <input type="date" id="booking_date" name="booking_date" required>
+            <input type="date" id="booking_date" name="booking_date" min="{% now 'Y-m-d' %}" required>
 
             <label for="description">Problem Description (Optional)</label>
             <textarea id="description" name="description" rows="4"
