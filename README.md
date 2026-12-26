@@ -325,8 +325,8 @@ Open **http://127.0.0.1:8000** 🎉
 
 | Role | How the account is created | Login page |
 |---|---|---|
-| 🛠️ Admin | Built-in permanent account, re-created on every `migrate` (change it with `ADMIN_EMAIL` / `ADMIN_PASSWORD`). Add more with `python manage.py createsuperuser` | `/customer-login/` or `/admin/login/` |
-| 👤 Customer | Self sign-up at `/register/` | `/customer-login/` |
+| 🛠️ Admin | Built-in permanent account, re-created on every `migrate` (change it with `ADMIN_EMAIL` / `ADMIN_PASSWORD`). Add more with `python manage.py createsuperuser` | `/admin-login/` or `/customer-login/` |
+| 👤 Customer | Self sign-up at `/register/` | `/customer-login/` (email + password) |
 | 🔧 Mechanic | Admin creates a user in `/admin/` and links it to a Mechanic record | `/mechanic-login/` |
 
 Sessions last one year unless the user logs out.

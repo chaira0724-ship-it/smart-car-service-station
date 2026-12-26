@@ -325,7 +325,7 @@
             The dates below should remain selected after submission.
         </p>
 
-        <form method="GET" action="{% url 'dashboard' %}" class="filters">
+        <form method="GET" action="{% url 'admin_dashboard' %}" class="filters">
             <div>
                 <label for="start_date">Start Date</label>
                 <input
@@ -351,7 +351,7 @@
             </div>
 
             <button type="submit">Apply Filters</button>
-            <a class="button reset" href="{% url 'dashboard' %}#analytics">Reset Dates</a>
+            <a class="button reset" href="{% url 'admin_dashboard' %}#analytics">Reset Dates</a>
         </form>
 
         <div class="analytics-grid">

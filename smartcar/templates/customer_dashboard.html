@@ -482,7 +482,7 @@
     <div class="section-box" id="my-bookings">
         <div class="section-heading">
             <h2>My Service Bookings</h2>
-            <a class="btn" href="{% url 'customer_book_service' %}">+ Book a Service</a>
+            <a class="btn" href="{% url 'book_service' %}">+ Book a Service</a>
         </div>
 
         {% if bookings %}
@@ -737,7 +737,7 @@
                 : "Opening the service booking page.";
 
             speak(message);
-            window.location.href = "{% url 'customer_book_service' %}";
+            window.location.href = "{% url 'book_service' %}";
         }
 
         // Vehicles

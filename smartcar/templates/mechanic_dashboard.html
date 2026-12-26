@@ -248,13 +248,13 @@
 
         <p>
             <strong>Assigned Bookings:</strong>
-            {{ assigned_bookings|length }}
+            {{ bookings|length }}
         </p>
     </section>
 
     <h2 class="section-title">My Assigned Services</h2>
 
-    {% for booking in assigned_bookings %}
+    {% for booking in bookings %}
 
         <section class="booking-card">
 
@@ -315,7 +315,7 @@
 
                 <form
                     method="POST"
-                    action="{% url 'mechanic_update_booking_status' booking.id %}"
+                    action="{% url 'update_service_status' booking.id %}"
                     class="status-form"
                 >
                     {% csrf_token %}
@@ -325,7 +325,7 @@
 </label>
 
 <form method="POST"
-      action="{% url 'mechanic_update_booking_status' booking.id %}">
+      action="{% url 'update_service_status' booking.id %}">
     {% csrf_token %}
 
     <select name="status"

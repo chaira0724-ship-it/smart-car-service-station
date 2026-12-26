@@ -32,6 +32,8 @@ from django.db.models import Q, Sum
 
 from django.http import HttpResponseForbidden
 
+from django.utils.http import url_has_allowed_host_and_scheme
+
 from django.shortcuts import render, redirect, get_object_or_404
 
 import json
@@ -74,7 +76,7 @@ admin_required = user_passes_test(
 
     is_admin,
 
-    login_url="/admin/login/"
+    login_url="/admin-login/"
 
 )
 
@@ -982,7 +984,7 @@ def edit_bill(request, bill_id):
 # =========================================================
 
 @admin_required
-def dashboard(request):
+def admin_dashboard(request):
     # --------------------------------------------------
     # SUMMARY CARDS (ALL-TIME TOTALS)
     # --------------------------------------------------
@@ -1353,9 +1355,7 @@ def customer_register(request):
 
                 request,
 
-                f"Registration successful! Your username is "
-
-                f"'{username}'. Please log in.",
+                "Registration Successful. Please log in with your email and password.",
 
             )
 
@@ -1388,13 +1388,32 @@ def _canonical_username(username):
     user = User.objects.filter(username__iexact=username).only("username").first()
     return user.username if user else username
 
+def _authenticate_by_email(request, email, password):
+    """Customers, admins and mechanics can sign in with their email address."""
+    if not email:
+        return None
+    # Role checks stop someone registering another person's email as a username.
+    accounts = User.objects.filter(
+        Q(customer_profile__email__iexact=email)
+        | Q(is_staff=True, username__iexact=email)
+        | Q(is_staff=True, email__iexact=email)
+        | Q(mechanic_profile__isnull=False, email__iexact=email)
+    )
+    # Admin-entered emails can repeat, so the password picks the account.
+    for account in accounts:
+        user = authenticate(request, username=account.username, password=password)
+        if user is not None:
+            return user
+    return None
+
+
 def customer_login(request):
 
     if request.user.is_authenticated:
 
         if request.user.is_staff:
 
-            return redirect("dashboard")
+            return redirect("admin_dashboard")
 
         if Customer.objects.filter(user=request.user).exists():
 
@@ -1406,19 +1425,9 @@ def customer_login(request):
 
     if request.method == "POST":
 
-        username = _canonical_username(request.POST.get("username", "").strip())
-
+        email = request.POST.get("email", "").strip()
         password = request.POST.get("password", "")
-
-        user = authenticate(
-
-            request,
-
-            username=username,
-
-            password=password,
-
-        )
+        user = _authenticate_by_email(request, email, password)
 
         if user is not None:
 
@@ -1426,7 +1435,7 @@ def customer_login(request):
 
                 login(request, user)
 
-                return redirect("dashboard")
+                return redirect("admin_dashboard")
 
             if hasattr(user, "mechanic_profile") and not Customer.objects.filter(user=user).exists():
 
@@ -1450,9 +1459,37 @@ def customer_login(request):
 
             return redirect("customer_dashboard")
 
-        messages.error(request, "Invalid username or password.")
+        messages.error(request, "Invalid Login Details")
 
     return render(request, "customer_login.html")
+
+# =========================================================
+# ADMIN LOGIN
+# =========================================================
+
+def admin_login(request):
+    next_url = request.GET.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure(),
+    ):
+        next_url = "admin_dashboard"
+
+    if is_admin(request.user):
+        return redirect(next_url)
+
+    if request.method == "POST":
+        user = authenticate(
+            request,
+            username=_canonical_username(request.POST.get("username", "").strip()),
+            password=request.POST.get("password", ""),
+        )
+        if user is not None and user.is_staff:
+            login(request, user)
+            return redirect(next_url)
+        messages.error(request, "Invalid Administrator Login Details")
+
+    return render(request, "admin_login.html")
+
 
 # =========================================================
 
@@ -1642,7 +1679,7 @@ def customer_add_vehicle(request):
 
             )
 
-            return render(request, "customer_add_vehicle.html")
+            return render(request, "add_vehicle.html")
 
         if Car.objects.filter(car_number__iexact=car_number).exists():
 
@@ -1654,7 +1691,7 @@ def customer_add_vehicle(request):
 
             )
 
-            return render(request, "customer_add_vehicle.html")
+            return render(request, "add_vehicle.html")
 
         try:
 
@@ -1674,7 +1711,7 @@ def customer_add_vehicle(request):
 
             )
 
-            return render(request, "customer_add_vehicle.html")
+            return render(request, "add_vehicle.html")
 
         Car.objects.create(
 
@@ -1694,13 +1731,13 @@ def customer_add_vehicle(request):
 
             request,
 
-            "Your vehicle was added successfully!",
+            "Vehicle Added Successfully",
 
         )
 
         return redirect("customer_dashboard")
 
-    return render(request, "customer_add_vehicle.html")
+    return render(request, "add_vehicle.html")
 
 # =========================================================
 
@@ -1710,7 +1747,7 @@ def customer_add_vehicle(request):
 
 @login_required(login_url="/customer-login/")
 
-def customer_book_service(request):
+def book_service(request):
 
     customer = get_object_or_404(
 
@@ -1746,7 +1783,7 @@ def customer_book_service(request):
 
                 request,
 
-                "customer_book_service.html",
+                "book_service.html",
 
                 {"cars": cars},
 
@@ -1774,7 +1811,7 @@ def customer_book_service(request):
 
                     request,
 
-                    "customer_book_service.html",
+                    "book_service.html",
 
                     {"cars": cars},
 
@@ -1794,7 +1831,7 @@ def customer_book_service(request):
 
                 request,
 
-                "customer_book_service.html",
+                "book_service.html",
 
                 {"cars": cars},
 
@@ -1824,7 +1861,7 @@ def customer_book_service(request):
 
                 request,
 
-                "customer_book_service.html",
+                "book_service.html",
 
                 {"cars": cars},
 
@@ -1864,7 +1901,7 @@ def customer_book_service(request):
 
             request,
 
-            "Your service booking was created successfully!",
+            "Service Booked Successfully",
 
         )
 
@@ -1874,7 +1911,7 @@ def customer_book_service(request):
 
         request,
 
-        "customer_book_service.html",
+        "book_service.html",
 
         {"cars": cars},
 
@@ -2110,7 +2147,7 @@ def mechanic_login(request):
 
         if request.user.is_staff:
 
-            return redirect("dashboard")
+            return redirect("admin_dashboard")
 
         return redirect("home")
 
@@ -2182,7 +2219,7 @@ def mechanic_dashboard(request):
 
     if request.user.is_staff:
 
-        return redirect("dashboard")
+        return redirect("admin_dashboard")
 
     if not hasattr(request.user, "mechanic_profile"):
 
@@ -2198,7 +2235,7 @@ def mechanic_dashboard(request):
 
     mechanic = request.user.mechanic_profile
 
-    assigned_bookings = ServiceBooking.objects.filter(
+    bookings = ServiceBooking.objects.filter(
 
         mechanic=mechanic
 
@@ -2220,7 +2257,7 @@ def mechanic_dashboard(request):
 
             "mechanic": mechanic,
 
-            "assigned_bookings": assigned_bookings,
+            "bookings": bookings,
 
         },
 
@@ -2252,7 +2289,7 @@ def mechanic_logout(request):
 
 @login_required
 
-def mechanic_update_booking_status(request, booking_id):
+def update_service_status(request, booking_id):
 
     if request.method != "POST":
 
@@ -2260,7 +2297,7 @@ def mechanic_update_booking_status(request, booking_id):
 
     if request.user.is_staff:
 
-        return redirect("dashboard")
+        return redirect("admin_dashboard")
 
     if not hasattr(request.user, "mechanic_profile"):
 
@@ -2346,7 +2383,7 @@ def mechanic_update_booking_status(request, booking_id):
 
             request,
 
-            f"Booking status updated to {new_status}.",
+            "Status Updated Successfully",
 
         )
 

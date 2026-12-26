@@ -33,7 +33,7 @@ class StaticFilesTests(TestCase):
 class PublicPageTests(TestCase):
 
     def test_public_pages_load(self):
-        for name in ["home", "customer_login", "customer_register", "mechanic_login"]:
+        for name in ["home", "customer_login", "customer_register", "mechanic_login", "admin_login"]:
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
 
 
@@ -91,7 +91,7 @@ class BillingAndStatusTests(TestCase):
     def test_mechanic_cannot_reopen_billed_booking(self):
         self.client.force_login(self.mechanic.user)
         self.client.post(
-            reverse("mechanic_update_booking_status", args=[self.booking.id]),
+            reverse("update_service_status", args=[self.booking.id]),
             {"status": "Pending"},
         )
         self.booking.refresh_from_db()
@@ -106,9 +106,9 @@ class PermanentAdminTests(TestCase):
         user = User.objects.get(username="chaitrasahukar176@gmail.com")
         self.assertTrue(user.is_staff and user.is_superuser and user.is_active)
         response = self.client.post(reverse("customer_login"), {
-            "username": "chaitrasahukar176@gmail.com", "password": "12345678",
+            "email": "chaitrasahukar176@gmail.com", "password": "12345678",
         })
-        self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("admin_dashboard"), fetch_redirect_response=False)
 
     def test_admin_password_is_restored_on_migrate(self):
         from service.apps import ensure_permanent_admin
@@ -152,10 +152,10 @@ class NewAccountLoginTests(TestCase):
             "username": username, "password": "Sturdy-Pass-482", "confirm_password": "Sturdy-Pass-482",
         })
 
-    def test_new_account_logs_in_with_its_username_and_password(self):
+    def test_new_account_logs_in_with_its_email_and_password(self):
         self.register("NewUser", "new@example.com", "9000000001")
         self.assertTrue(User.objects.filter(username="NewUser").exists())
-        response = self.client.post(reverse("customer_login"), {"username": "newuser", "password": "Sturdy-Pass-482"})
+        response = self.client.post(reverse("customer_login"), {"email": "New@Example.com", "password": "Sturdy-Pass-482"})
         self.assertRedirects(response, reverse("customer_dashboard"))
 
     def test_taken_username_is_rejected_not_renamed(self):
@@ -166,7 +166,7 @@ class NewAccountLoginTests(TestCase):
 
     def test_wrong_password_fails(self):
         self.register("NewUser", "new@example.com", "9000000001")
-        response = self.client.post(reverse("customer_login"), {"username": "NewUser", "password": "wrong-pass-123"})
+        response = self.client.post(reverse("customer_login"), {"email": "new@example.com", "password": "wrong-pass-123"})
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("_auth_user_id", self.client.session)
 
@@ -186,7 +186,7 @@ class BookingDateAndQrTests(TestCase):
 
     def test_past_dates_blocked_for_customer_and_admin(self):
         today = timezone.localdate()
-        for user, url in [(self.user, "customer_book_service"), (self.staff, "add_booking")]:
+        for user, url in [(self.user, "book_service"), (self.staff, "add_booking")]:
             self.client.force_login(user)
             self.assertContains(self.client.get(reverse(url)), f'min="{today.isoformat()}"')
             for day, added in [(today - timedelta(days=1), 0), (today, 1), (today + timedelta(days=1), 1)]:
@@ -240,7 +240,7 @@ class BookingDateAndQrTests(TestCase):
         bill.refresh_from_db()
         self.assertEqual(bill.payment_status, "Paid")
         self.client.force_login(mechanic_user)
-        self.client.post(reverse("mechanic_update_booking_status", args=[booking.id]), {"status": "Completed"})
+        self.client.post(reverse("update_service_status", args=[booking.id]), {"status": "Completed"})
         booking.refresh_from_db()
         self.assertEqual(booking.status, "Completed")
 
@@ -256,8 +256,20 @@ class BookingDateAndQrTests(TestCase):
         self.user.refresh_from_db()
         self.assertEqual((self.user.customer_profile.address, self.user.email), ("Mandya", "new@example.com"))
 
-    def test_admin_login_address_leads_to_dashboard(self):
-        response = self.client.get("/admin-login/", follow=True)
-        self.assertEqual(response.request["PATH_INFO"], "/admin/login/")
-        self.client.force_login(self.staff)
-        self.assertRedirects(self.client.get("/admin-login/"), reverse("dashboard"))
+    def test_admin_login_page(self):
+        response = self.client.get(reverse("bills"))
+        self.assertRedirects(response, "/admin-login/?next=/bills/")
+        for name, password in [("cust", "Strong-pass-123"), ("boss", "wrong")]:
+            response = self.client.post("/admin-login/", {"username": name, "password": password})
+            self.assertContains(response, "Invalid Administrator Login Details")
+        good = {"username": "boss", "password": "Strong-pass-123"}
+        self.assertRedirects(self.client.post("/admin-login/?next=/bills/", good), "/bills/")
+        self.assertRedirects(self.client.get("/admin-login/?next=//evil.example/"), reverse("admin_dashboard"))
+
+    def test_username_that_looks_like_an_email_cannot_take_over_that_login(self):
+        User.objects.create_user("ravi@example.com", password="Other-pass-123")
+        url = reverse("customer_login")
+        self.client.post(url, {"email": "ravi@example.com", "password": "Other-pass-123"})
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.client.post(url, {"email": "ravi@example.com", "password": "Strong-pass-123"})
+        self.assertEqual(self.client.session["_auth_user_id"], str(self.user.id))
