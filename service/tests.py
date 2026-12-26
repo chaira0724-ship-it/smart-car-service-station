@@ -103,22 +103,33 @@ class PermanentAdminTests(TestCase):
     # The post_migrate hook runs when the test database is created.
 
     def test_admin_account_exists_and_logs_in_from_login_page(self):
-        user = User.objects.get(username="chaitrasahukar176@gmail.com")
+        user = User.objects.get(username="chaira0724@gmail.com")
         self.assertTrue(user.is_staff and user.is_superuser and user.is_active)
         response = self.client.post(reverse("customer_login"), {
-            "email": "chaitrasahukar176@gmail.com", "password": "12345678",
+            "email": "chaira0724@gmail.com", "password": "12345678",
         })
         self.assertRedirects(response, reverse("admin_dashboard"), fetch_redirect_response=False)
 
     def test_admin_password_is_restored_on_migrate(self):
-        from service.apps import ensure_permanent_admin
-        user = User.objects.get(username="chaitrasahukar176@gmail.com")
+        from service.apps import ensure_default_accounts
+        user = User.objects.get(username="chaira0724@gmail.com")
         user.set_password("something-else")
         user.is_active = False
         user.save()
-        ensure_permanent_admin()
+        ensure_default_accounts()
         user.refresh_from_db()
         self.assertTrue(user.is_active and user.check_password("12345678"))
+
+    def test_default_customer_opens_customer_pages_only(self):
+        from service.apps import ensure_default_accounts
+        email = "chaitrasahukar176@gmail.com"
+        User.objects.filter(username=email).update(is_staff=True, is_superuser=True)  # it used to be the admin
+        ensure_default_accounts()
+        ensure_default_accounts()
+        self.assertEqual(Customer.objects.filter(email=email).count(), 1)
+        response = self.client.post(reverse("customer_login"), {"email": email, "password": "12345678"})
+        self.assertRedirects(response, reverse("customer_dashboard"))
+        self.assertRedirects(self.client.get("/dashboard/"), "/admin-login/?next=/dashboard/")
 
 
 @PLAIN_STATIC
@@ -137,7 +148,7 @@ class ReportValidationTests(TestCase):
             name="Ravi", phone="9000000002", email="ravi@example.com", address="Pune",
         )
         Car.objects.create(customer=customer, car_number="MH12AB1234", brand="A", model="B", year=2020)
-        self.client.force_login(User.objects.get(username="chaitrasahukar176@gmail.com"))
+        self.client.force_login(User.objects.get(username="chaira0724@gmail.com"))
         response = self.client.post(reverse("add_car"), {
             "customer": customer.id, "car_number": "mh12ab1234", "brand": "A", "model": "B", "year": 2021,
         })

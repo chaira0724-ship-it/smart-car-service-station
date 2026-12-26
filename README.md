@@ -326,7 +326,7 @@ Open **http://127.0.0.1:8000** 🎉
 | Role | How the account is created | Login page |
 |---|---|---|
 | 🛠️ Admin | Built-in permanent account, re-created on every `migrate` (change it with `ADMIN_EMAIL` / `ADMIN_PASSWORD`). Add more with `python manage.py createsuperuser` | `/admin-login/` or `/customer-login/` |
-| 👤 Customer | Self sign-up at `/register/` | `/customer-login/` (email + password) |
+| 👤 Customer | Self sign-up at `/register/`, plus one built-in demo customer (`CUSTOMER_EMAIL` / `CUSTOMER_PASSWORD`) | `/customer-login/` (email + password) |
 | 🔧 Mechanic | Admin creates a user in `/admin/` and links it to a Mechanic record | `/mechanic-login/` |
 
 Sessions last one year unless the user logs out.
@@ -345,6 +345,7 @@ Sessions last one year unless the user logs out.
 | `DB_SSL`, `DB_SSL_CA` | Hosted MySQL | TLS for cloud MySQL (Aiven, TiDB). |
 | `UPI_ID` | No | UPI ID that payment QR codes pay to. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | No | Override the built-in admin account. |
+| `CUSTOMER_EMAIL`, `CUSTOMER_PASSWORD` | No | Override the built-in demo customer. |
 
 </details>
 
