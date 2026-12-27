@@ -114,6 +114,8 @@
         }
 
         tbody tr:hover { background: #f8fafc; }
+        .stars { color: #b45309; font-size: 18px; white-space: nowrap; }
+
         #track-text { color: #475569; }
         #track-map { height: 340px; margin-top: 14px; border-radius: 10px; isolation: isolate; }
         .car-marker { font-size: 30px; line-height: 36px; text-align: center; }
@@ -570,6 +572,15 @@
                                         </div>
                                     {% elif booking.status == "Cancelled" %}
                                         <span style="color: #dc2626; font-weight: bold;">Cancelled</span>
+                                    {% elif booking.status == "Completed" %}
+                                        <div class="action-links">
+                                            {% if booking.feedback %}
+                                                <span class="stars" role="img" aria-label="Rated {{ booking.feedback.rating }} out of 5">{{ booking.feedback.get_rating_display }}</span>
+                                                <a class="btn btn-secondary" href="{% url 'rate_service' booking.id %}" aria-label="Edit feedback">Edit</a>
+                                            {% else %}
+                                                <a class="btn" href="{% url 'rate_service' booking.id %}">Rate Service</a>
+                                            {% endif %}
+                                        </div>
                                     {% else %}
                                         <span style="color: #64748b;">Not available</span>
                                     {% endif %}

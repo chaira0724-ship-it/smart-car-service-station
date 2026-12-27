@@ -39,6 +39,7 @@ urlpatterns = [
     path("update-status/<int:booking_id>/",views.update_service_status,name="update_service_status"),
     path("share-location/<int:booking_id>/", views.share_location, name="share_location"),
     path("vehicle-locations/", views.vehicle_locations, name="vehicle_locations"),
+    path("rate-service/<int:booking_id>/", views.rate_service, name="rate_service"),
 
 
     path("customer-logout/", views.customer_logout, name="customer_logout"),

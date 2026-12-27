@@ -104,3 +104,17 @@ class VehicleLocation(models.Model):
 
     def __str__(self):
         return f"Location - {self.booking.car.car_number}"
+
+
+class Feedback(models.Model):
+    """A customer's star rating and comment for a completed service."""
+    booking = models.OneToOneField(ServiceBooking, on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField(choices=[(n, "★" * n + "☆" * (5 - n)) for n in range(1, 6)])
+    comment = models.TextField(max_length=500, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "Feedback"
+
+    def __str__(self):
+        return f"{self.booking.car.car_number} - {self.rating}/5"

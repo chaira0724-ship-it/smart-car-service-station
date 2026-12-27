@@ -92,6 +92,7 @@
 - 🔔 In-app notifications
 - 🧾 View bills & pay via **UPI QR**
 - 📍 Track the vehicle live on a map during pickup & delivery
+- ⭐ Rate a completed service and leave feedback
 - 👤 Edit their own profile details
 
 </td>
@@ -387,11 +388,12 @@ Covers static files, public pages, registration rules, server-side bill totals, 
 - [x] Billing with server-verified totals
 - [x] UPI QR payments & in-app notifications
 - [x] GPS pickup & delivery tracking
+- [x] Customer ratings & feedback
 - [ ] Online payment gateway (cards, net banking)
 - [ ] SMS & email notifications
 - [ ] AI chatbot for customer queries
 - [ ] Spare parts inventory
-- [ ] Ratings, cost estimates and advanced analytics
+- [ ] Cost estimates and advanced analytics
 
 ## 👥 Team
 

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Customer, Car, ServiceBooking, Mechanic, Bill, Notification
+from .models import Customer, Car, ServiceBooking, Mechanic, Bill, Notification, Feedback
 
 
 # =====================================================
@@ -145,3 +145,11 @@ admin.site.index_title = "Smart Car Service Administration"
 from .models import Notification
 
 admin.site.register(Notification)
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+
+    list_display = ('booking', 'rating', 'comment', 'updated_at')
+
+    list_filter = ('rating',)

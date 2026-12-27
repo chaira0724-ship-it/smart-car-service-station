@@ -194,6 +194,10 @@
 
         .chart-panel h3 { margin-top: 0; }
 
+        .stars { color: #b45309; font-size: 18px; margin-right: 8px; }
+        .feedback-item { border-top: 1px solid #e2e8f0; padding: 14px 0; overflow-wrap: anywhere; }
+        .feedback-item p { margin: 6px 0 0; }
+
         .empty {
             display: none;
             text-align: center;
@@ -420,6 +424,24 @@
                 <p class="empty" id="mechanicChartEmpty">No assigned mechanic bookings in this date range.</p>
             </div>
         </div>
+    </section>
+
+    <section class="panel" id="customer-feedback">
+        <h2>Customer Ratings &amp; Feedback</h2>
+
+        {% if feedback_count %}
+            <p><strong>{{ average_rating|floatformat:1 }} out of 5</strong> from {{ feedback_count }} rating{{ feedback_count|pluralize }}</p>
+            {% for feedback in recent_feedback %}
+                <div class="feedback-item">
+                    <span class="stars" role="img" aria-label="{{ feedback.rating }} out of 5">{{ feedback.get_rating_display }}</span>
+                    <strong>{{ feedback.booking.car.customer.name }}</strong>
+                    <div>{{ feedback.booking.service_type }}, {{ feedback.booking.car.car_number }}{% if feedback.booking.mechanic %}, by {{ feedback.booking.mechanic.name }}{% endif %}</div>
+                    {% if feedback.comment %}<p>{{ feedback.comment|linebreaksbr }}</p>{% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No ratings yet. Customers can rate a service once it is completed.</p>
+        {% endif %}
     </section>
 </main>
 

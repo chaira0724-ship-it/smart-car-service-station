@@ -28,7 +28,7 @@ from django.core.validators import validate_email
 
 from django.db import IntegrityError, transaction
 
-from django.db.models import Q, Sum
+from django.db.models import Avg, Q, Sum
 
 from django.http import HttpResponseForbidden, JsonResponse
 
@@ -63,6 +63,8 @@ from .models import (
     Notification,
 
     VehicleLocation,
+
+    Feedback,
 
 )
 
@@ -1133,6 +1135,13 @@ def admin_dashboard(request):
         "service_values_json": json.dumps(service_values),
         "mechanic_labels_json": json.dumps(mechanic_labels),
         "mechanic_values_json": json.dumps(mechanic_values),
+
+        # Customer ratings
+        "feedback_count": Feedback.objects.count(),
+        "average_rating": Feedback.objects.aggregate(average=Avg("rating"))["average"],
+        "recent_feedback": Feedback.objects.select_related(
+            "booking__car__customer", "booking__mechanic"
+        ).order_by("-updated_at")[:5],
     }
     return render(request, "dashboard.html", context)
 
@@ -1499,7 +1508,7 @@ def customer_dashboard(request):
 
         car__customer=customer
 
-    ).order_by("-booking_date")
+    ).select_related("car", "mechanic", "feedback").order_by("-booking_date")
 
     bills = Bill.objects.filter(
 
@@ -2473,3 +2482,45 @@ def vehicle_locations(request):
         }
         for location in locations
     ]})
+
+
+# =========================================================
+# CUSTOMER RATING AND FEEDBACK
+# =========================================================
+
+@login_required(login_url="/customer-login/")
+def rate_service(request, booking_id):
+    booking = get_object_or_404(
+        ServiceBooking,
+        id=booking_id,
+        car__customer__user=request.user,
+    )
+
+    if booking.status != "Completed":
+        messages.error(request, "You can rate a service after it is completed.")
+        return redirect("customer_dashboard")
+
+    feedback = Feedback.objects.filter(booking=booking).first() or Feedback(booking=booking)
+
+    if request.method == "POST":
+        rating = request.POST.get("rating", "")
+        feedback.rating = int(rating) if rating in ["1", "2", "3", "4", "5"] else None
+        feedback.comment = request.POST.get("comment", "").strip()
+
+        if feedback.rating is None:
+            messages.error(request, "Please choose a rating from 1 to 5 stars.")
+        elif len(feedback.comment) > 500:
+            messages.error(request, "Please keep your feedback under 500 characters.")
+        else:
+            Feedback.objects.update_or_create(
+                booking=booking,
+                defaults={"rating": feedback.rating, "comment": feedback.comment},
+            )
+            messages.success(request, "Thank you! Your feedback has been saved.")
+            return redirect("customer_dashboard")
+
+    return render(
+        request,
+        "rate_service.html",
+        {"booking": booking, "feedback": feedback, "ratings": range(1, 6)},
+    )

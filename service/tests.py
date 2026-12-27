@@ -9,7 +9,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Bill, Car, Customer, Mechanic, ServiceBooking, VehicleLocation
+from .models import Bill, Car, Customer, Mechanic, ServiceBooking, VehicleLocation, Feedback
 
 
 # Plain storage so page tests don't need collectstatic.
@@ -36,6 +36,8 @@ class TemplateCompleteTests(TestCase):
             html = template.read_text(encoding="utf-8")
             self.assertNotIn("```", html, template.name)
             self.assertIn("</html>", html, template.name)
+            if 'type="password"' in html:
+                self.assertIn("js/password-eye.js", html, template.name)
             self.assertEqual(html.count("<form"), html.count("</form>"), template.name)
 
 
@@ -64,6 +66,7 @@ class RegisterTests(TestCase):
         self.assertFalse(User.objects.filter(username="asha").exists())
 
 
+@PLAIN_STATIC
 class BillingAndStatusTests(TestCase):
 
     def setUp(self):
@@ -171,6 +174,7 @@ class ReportValidationTests(TestCase):
         self.assertEqual(Car.objects.count(), 1)
 
 
+@PLAIN_STATIC
 class NewAccountLoginTests(TestCase):
     def register(self, username, email, phone):
         return self.client.post(reverse("customer_register"), {
@@ -354,3 +358,34 @@ class BookingDateAndQrTests(TestCase):
         self.client.post(share, here)
         self.client.post(share, {"stop": "1"})
         self.assertEqual(seen_by(self.user), [])
+
+    def test_only_the_owner_can_rate_and_only_after_completion(self):
+        booking = ServiceBooking.objects.create(
+            car=self.car, service_type="Oil Change", booking_date=date.today(),
+        )
+        url = reverse("rate_service", args=[booking.id])
+        good = {"rating": "4", "comment": "Quick <b>work</b>"}
+
+        self.client.force_login(self.user)
+        self.client.post(url, good)
+        self.assertFalse(Feedback.objects.exists())
+
+        ServiceBooking.objects.update(status="Completed")
+        self.client.force_login(User.objects.create_user("cust2", password="Strong-pass-123"))
+        self.assertEqual(self.client.post(url, good).status_code, 404)
+
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(reverse("customer_dashboard")), "Rate Service")
+        for bad in [{}, {"rating": "0"}, {"rating": "6"}, {"rating": "x"}, {"rating": "5", "comment": "a" * 501}]:
+            self.assertEqual(self.client.post(url, bad).status_code, 200)
+        self.assertFalse(Feedback.objects.exists())
+
+        self.client.post(url, good)
+        self.client.post(url, {**good, "rating": "2"})
+        self.assertEqual(Feedback.objects.get().rating, 2)
+        self.assertContains(self.client.get(reverse("customer_dashboard")), "★★☆☆☆")
+
+        self.client.force_login(self.staff)
+        page = self.client.get(reverse("admin_dashboard"))
+        self.assertContains(page, "2.0 out of 5")
+        self.assertContains(page, "Quick &lt;b&gt;work&lt;/b&gt;")
