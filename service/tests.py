@@ -34,6 +34,7 @@ class TemplateCompleteTests(TestCase):
     def test_no_page_is_cut_off(self):
         for template in (settings.BASE_DIR / "smartcar" / "templates").glob("*.html"):
             html = template.read_text(encoding="utf-8")
+            self.assertNotIn("```", html, template.name)
             self.assertIn("</html>", html, template.name)
             self.assertEqual(html.count("<form"), html.count("</form>"), template.name)
 
@@ -311,3 +312,8 @@ class BookingDateAndQrTests(TestCase):
         self.assertFalse(Mechanic.objects.exists())
         self.assertRedirects(self.client.post(url, good), reverse("mechanics"))
         self.assertEqual(Mechanic.objects.get().phone, "9000000003")
+
+    def test_admin_lists_have_no_add_buttons(self):
+        self.client.force_login(self.staff)
+        for page, add in [("customers", "add_customer"), ("cars", "add_car"), ("bookings", "add_booking")]:
+            self.assertNotContains(self.client.get(reverse(page)), reverse(add))

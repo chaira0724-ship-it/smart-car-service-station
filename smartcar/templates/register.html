@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -77,6 +76,43 @@
         textarea:focus {
             border-color: #2563eb;
             box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+        }
+
+        .password-box {
+            position: relative;
+        }
+
+        .password-box input {
+            padding-right: 44px;
+        }
+
+        /* Edge adds its own eye; keep only ours. */
+        .password-box input::-ms-reveal {
+            display: none;
+        }
+
+        .eye-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .eye-btn[aria-pressed="true"] {
+            color: #2563eb;
+        }
+
+        .eye-btn[aria-pressed="true"] .slash {
+            display: none;
         }
 
         textarea {
@@ -301,28 +337,38 @@
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Minimum 8 characters"
-                    minlength="8"
-                    autocomplete="new-password"
-                    required
-                >
+                <div class="password-box">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Minimum 8 characters"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button type="button" class="eye-btn" data-for="password" aria-label="Show password" aria-pressed="false">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
+                    </button>
+                </div>
             </div>
 
             <div class="form-group">
                 <label for="confirm_password">Confirm Password</label>
-                <input
-                    type="password"
-                    id="confirm_password"
-                    name="confirm_password"
-                    placeholder="Re-enter your password"
-                    minlength="8"
-                    autocomplete="new-password"
-                    required
-                >
+                <div class="password-box">
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Re-enter your password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button type="button" class="eye-btn" data-for="confirm_password" aria-label="Show confirm password" aria-pressed="false">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
+                    </button>
+                </div>
             </div>
 
             <button type="submit" class="register-btn">
@@ -340,6 +386,17 @@
         </a>
 
     </div>
+
+<script>
+    document.querySelectorAll(".eye-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const input = document.getElementById(button.dataset.for);
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            button.setAttribute("aria-pressed", show);
+        });
+    });
+</script>
 
 </body>
 </html>
