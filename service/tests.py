@@ -9,7 +9,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Bill, Car, Customer, Mechanic, ServiceBooking
+from .models import Bill, Car, Customer, Mechanic, ServiceBooking, VehicleLocation
 
 
 # Plain storage so page tests don't need collectstatic.
@@ -317,3 +317,40 @@ class BookingDateAndQrTests(TestCase):
         self.client.force_login(self.staff)
         for page, add in [("customers", "add_customer"), ("cars", "add_car"), ("bookings", "add_booking")]:
             self.assertNotContains(self.client.get(reverse(page)), reverse(add))
+
+    def test_gps_position_goes_from_assigned_mechanic_to_car_owner_only(self):
+        mech_user = User.objects.create_user("mech", password="Strong-pass-123")
+        other_mech = User.objects.create_user("mech2", password="Strong-pass-123")
+        other_customer = User.objects.create_user("cust2", password="Strong-pass-123")
+        mechanic = Mechanic.objects.create(user=mech_user, name="Sam", phone="1", specialization="Engine")
+        Mechanic.objects.create(user=other_mech, name="Tom", phone="2", specialization="Engine")
+        booking = ServiceBooking.objects.create(
+            car=self.car, service_type="Oil Change", booking_date=date.today(), mechanic=mechanic,
+        )
+        share, view = reverse("share_location", args=[booking.id]), reverse("vehicle_locations")
+        here = {"latitude": "12.97", "longitude": "77.59"}
+
+        def seen_by(user):
+            self.client.force_login(user)
+            return self.client.get(view).json()["locations"]
+
+        for user in [other_mech, self.user, self.staff]:
+            self.client.force_login(user)
+            self.assertEqual(self.client.post(share, here).status_code, 404)
+
+        self.client.force_login(mech_user)
+        for bad in [{}, {"latitude": "nan", "longitude": "1"}, {"latitude": "91", "longitude": "1"}]:
+            self.assertEqual(self.client.post(share, bad).status_code, 400)
+        self.assertEqual(self.client.get(share).status_code, 405)
+        self.assertEqual(self.client.post(share, here).status_code, 200)
+
+        self.assertEqual([(x["latitude"], x["longitude"]) for x in seen_by(self.user)], [(12.97, 77.59)])
+        self.assertEqual(seen_by(other_customer), [])
+
+        VehicleLocation.objects.update(updated_at=timezone.now() - timedelta(minutes=3))
+        self.assertEqual(seen_by(self.user), [])
+
+        self.client.force_login(mech_user)
+        self.client.post(share, here)
+        self.client.post(share, {"stop": "1"})
+        self.assertEqual(seen_by(self.user), [])

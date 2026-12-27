@@ -30,11 +30,13 @@ from django.db import IntegrityError, transaction
 
 from django.db.models import Q, Sum
 
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, JsonResponse
 
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from django.shortcuts import render, redirect, get_object_or_404
+
+from django.views.decorators.http import require_POST
 
 import json
 
@@ -59,6 +61,8 @@ from .models import (
     Bill,
 
     Notification,
+
+    VehicleLocation,
 
 )
 
@@ -2411,3 +2415,61 @@ def customer_view_bill(request, bill_id):
 
     )
 
+
+# =========================================================
+# GPS TRACKING (PICKUP AND DELIVERY)
+# =========================================================
+
+# A position older than this is not shown, so a closed phone stops sharing by itself.
+LOCATION_LIFETIME = timedelta(minutes=2)
+
+
+@login_required
+@require_POST
+def share_location(request, booking_id):
+    booking = get_object_or_404(
+        ServiceBooking.objects.exclude(status="Cancelled"),
+        id=booking_id,
+        mechanic__user=request.user,
+    )
+
+    if "stop" in request.POST:
+        VehicleLocation.objects.filter(booking=booking).delete()
+        return JsonResponse({"sharing": False})
+
+    try:
+        latitude = float(request.POST.get("latitude", ""))
+        longitude = float(request.POST.get("longitude", ""))
+    except ValueError:
+        return JsonResponse({"error": "Invalid location."}, status=400)
+
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        return JsonResponse({"error": "Invalid location."}, status=400)
+
+    VehicleLocation.objects.update_or_create(
+        booking=booking,
+        defaults={"latitude": latitude, "longitude": longitude},
+    )
+    return JsonResponse({"sharing": True})
+
+
+@login_required(login_url="/customer-login/")
+def vehicle_locations(request):
+    locations = VehicleLocation.objects.filter(
+        booking__car__customer__user=request.user,
+        updated_at__gte=timezone.now() - LOCATION_LIFETIME,
+    ).exclude(
+        booking__status="Cancelled",
+    ).select_related("booking__car", "booking__mechanic")
+
+    return JsonResponse({"locations": [
+        {
+            "booking": location.booking_id,
+            "car": location.booking.car.car_number,
+            "mechanic": location.booking.mechanic.name if location.booking.mechanic else "",
+            "latitude": location.latitude,
+            "longitude": location.longitude,
+            "seconds_ago": int((timezone.now() - location.updated_at).total_seconds()),
+        }
+        for location in locations
+    ]})

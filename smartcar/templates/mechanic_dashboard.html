@@ -170,6 +170,21 @@
             background: #1a5276;
         }
 
+        .share-box {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .share-box p {
+            margin: 8px 0 14px;
+            color: #555;
+        }
+
+        .share-btn[aria-pressed="true"] {
+            background: #c0392b;
+        }
+
         .empty-state {
             background: white;
             padding: 35px 20px;
@@ -344,6 +359,12 @@
 
     <button type="submit">Update Status</button>
 </form>
+
+                <div class="share-box" data-booking="{{ booking.id }}" data-url="{% url 'share_location' booking.id %}">
+                    <strong>📍 GPS Tracking (Pickup / Delivery)</strong>
+                    <p role="status">Not sharing. Start when you drive the customer's car, and keep this page open.</p>
+                    <button type="button" class="update-btn share-btn" aria-pressed="false">Share Live Location</button>
+                </div>
             {% endif %}
 
         </section>
@@ -366,6 +387,106 @@
 <footer>
     &copy; {% now "Y" %} Smart Car Service Station Management System
 </footer>
+
+<script>
+    const SEND_EVERY = 10000;
+
+    document.querySelectorAll(".share-box").forEach(function (box) {
+        const button = box.querySelector("button");
+        const text = box.querySelector("p");
+        const key = "sharing-" + box.dataset.booking;
+        const token = box.parentElement.querySelector("[name=csrfmiddlewaretoken]").value;
+        let sharing = false, timer, sending = Promise.resolve(), lock;
+
+        function send(data) {
+            return fetch(box.dataset.url, {
+                method: "POST",
+                headers: { "X-CSRFToken": token },
+                body: new URLSearchParams(data),
+            });
+        }
+
+        function show(on, message) {
+            sharing = on;
+            button.setAttribute("aria-pressed", on);
+            button.textContent = on ? "Stop Sharing" : "Share Live Location";
+            text.textContent = message;
+        }
+
+        async function stop(message) {
+            show(false, message);
+            clearTimeout(timer);
+            sessionStorage.removeItem(key);
+            if (lock) { lock.release(); lock = null; }
+            await sending;  // a late position must not undo the stop
+            await send({ stop: 1 }).catch(function () {});
+        }
+
+        async function post(position) {
+            try {
+                const response = await send({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                });
+                if (!sharing) return;
+                if (!response.ok || response.redirected) {
+                    show(false, "Sharing stopped. Refresh the page and try again.");
+                    sessionStorage.removeItem(key);
+                    return;
+                }
+                text.textContent = "Sharing live. Last sent at " + new Date().toLocaleTimeString() + ". Keep this page open.";
+            } catch (error) {
+                text.textContent = "No internet connection. Trying again...";
+            }
+        }
+
+        async function tick() {
+            // Keep the phone awake: a locked phone stops sending.
+            if ("wakeLock" in navigator && (!lock || lock.released)) {
+                lock = await navigator.wakeLock.request("screen").catch(function () { return null; });
+            }
+            if (!sharing) {
+                if (lock) { lock.release(); lock = null; }
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(async function (position) {
+                if (!sharing) return;
+                sending = post(position);
+                await sending;
+                if (sharing) timer = setTimeout(tick, SEND_EVERY);
+            }, function (error) {
+                if (!sharing) return;
+                if (error.code === error.PERMISSION_DENIED) {
+                    stop("Location is blocked. Allow location for this site in your browser, then try again.");
+                } else {
+                    text.textContent = "Can't find your location. Turn on GPS. Trying again...";
+                    timer = setTimeout(tick, SEND_EVERY);
+                }
+            }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 });
+        }
+
+        function start() {
+            if (!navigator.geolocation) {
+                show(false, "This browser can't share a location.");
+                return;
+            }
+            sessionStorage.setItem(key, "1");
+            show(true, "Finding your location...");
+            tick();
+        }
+
+        button.addEventListener("click", function () {
+            if (sharing) stop("Sharing stopped."); else start();
+        });
+
+        // Updating a status reloads the page, so carry on sharing afterwards.
+        if (sessionStorage.getItem(key)) start();
+    });
+
+    document.querySelector(".logout-btn").addEventListener("click", function () {
+        sessionStorage.clear();
+    });
+</script>
 
 </body>
 </html>

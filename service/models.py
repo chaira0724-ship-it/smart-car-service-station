@@ -95,3 +95,12 @@ class Notification(models.Model):
         return f"{self.customer.name} - {self.message}"
 
 
+class VehicleLocation(models.Model):
+    """Latest GPS position of a car during pickup or delivery, sent from the mechanic's phone."""
+    booking = models.OneToOneField(ServiceBooking, on_delete=models.CASCADE)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Location - {self.booking.car.car_number}"

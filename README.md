@@ -91,6 +91,7 @@
 - 🔁 Cancel or reschedule pending bookings
 - 🔔 In-app notifications
 - 🧾 View bills & pay via **UPI QR**
+- 📍 Track the vehicle live on a map during pickup & delivery
 - 👤 Edit their own profile details
 
 </td>
@@ -385,10 +386,10 @@ Covers static files, public pages, registration rules, server-side bill totals, 
 - [x] Mechanic assignment & live status tracking
 - [x] Billing with server-verified totals
 - [x] UPI QR payments & in-app notifications
+- [x] GPS pickup & delivery tracking
 - [ ] Online payment gateway (cards, net banking)
 - [ ] SMS & email notifications
 - [ ] AI chatbot for customer queries
-- [ ] GPS pickup & delivery tracking
 - [ ] Spare parts inventory
 - [ ] Ratings, cost estimates and advanced analytics
 
